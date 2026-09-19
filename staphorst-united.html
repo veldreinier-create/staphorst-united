@@ -130,6 +130,11 @@
   .teller .sub{color:#D9E6F5;font-size:13.5px;margin-top:9px}
   .hero-cta{margin-top:14px}
   .hero-cta .gerust{color:#D9E6F5;font-size:12.5px;margin-top:8px;text-align:center}
+  /* uitweg voor wie niet zelf beslist, als tekstlink: zichtbaar, maar
+     nooit in concurrentie met de groene knop erboven. */
+  .hero-cta .doorsturen{margin-top:6px}
+  .hero-cta .doorsturen button{background:none;border:0;padding:0;cursor:pointer;
+    color:#D9E6F5;font:inherit;font-size:12.5px;text-decoration:underline}
 
   /* gele voetband, repeterend zoals op het bord */
   .band{background:var(--geel);color:var(--kobalt);overflow:hidden;
@@ -214,6 +219,12 @@
   .btn.wa{background:var(--wa);color:var(--wa-donker)}
   /* secundaire knop: bewust lichter dan de groene, één actie is de baas */
   .btn.blauw{background:transparent;color:var(--kobalt);border:2px solid var(--kobalt)}
+  /* derde niveau: doorsturen. Wie scant is vaak niet de beslisser. Bewust
+     nóg lichter dan de blauwe knop, zodat "ik doe mee" de baas blijft. */
+  .btn.deel{background:transparent;color:var(--inkt);border:2px dashed rgba(0,60,119,.35);
+    font-size:14.5px;padding:12px}
+  .cta-deel{margin:0 0 4px}
+  .cta-deel .btn{width:100%}
   .schaars{font-size:14.5px;margin-top:12px}
   .schaars b{font-weight:600}
   .btn small{display:block;font-style:normal;font-weight:400;text-transform:none;
@@ -324,6 +335,10 @@
           <span>Ik doe mee<small>Appje staat klaar, versturen is genoeg</small></span>
         </a>
         <p class="gerust">Geen contract. Wij nemen contact op en regelen de rest.</p>
+        <!-- De scanner staat langs de lijn, de beslisser zit op kantoor.
+             Eén tekstlink, geen tweede knop: de keuze mag niet concurreren
+             met "ik doe mee". -->
+        <p class="gerust doorsturen"><button type="button" data-deel="hero">Ik ben niet degene die beslist, stuur door</button></p>
       </div>
     </div>
   </header>
@@ -408,6 +423,15 @@
             <svg class="ico" viewBox="0 0 32 32" fill="#0053A0" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.7 6L4 29l8.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.9 1 1-4.8-.3-.4C5.5 18.9 5 17 5 15 5 9 9.9 4.9 16 4.9S27 9 27 15s-4.9 9.8-11 9.8zm5.5-7.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/></svg>
             <span>Ik breng iemand aan<small>Ook je eigen werkgever, wij bellen warm</small></span>
           </a>
+        </div>
+        <!-- Derde uitweg, bewust ónder de twee knoppen: de bezoeker stuurt
+             de link zelf door in zijn eigen WhatsApp. Lagere drempel dan
+             ons zijn contact geven, en meetbaar via utm_source=deel. -->
+        <div class="cta-deel">
+          <button type="button" class="btn deel" data-deel="sponsor-worden">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0A2540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span>Stuur dit door<small>Naar je baas, je buurman of je zwager</small></span>
+          </button>
         </div>
         <!-- 06 42 94 31 18 is een WhatsApp-nummer waarmee niet gebeld kan
              worden; bellen gaat rechtstreeks naar de commissieleden. -->
@@ -506,6 +530,54 @@ document.querySelectorAll("a[data-wa]").forEach(function (a) {
     }
   });
 });
+/* ============================================================
+   DOORSTUREN
+   Wie de QR scant staat langs de lijn en is lang niet altijd degene die
+   over 500 euro gaat. De makkelijkste vervolgstap is dan niet "ons
+   bellen", maar de link in zijn eigen WhatsApp doorzetten.
+
+   Volgorde: navigator.share (het native deelvenster, mobiel, waar elke
+   QR-scan vandaan komt) en anders wa.me zonder ontvanger, dan kiest hij
+   in WhatsApp zelf aan wie. Het aantal vrije plekken komt uit de teller,
+   dus het bericht veroudert niet.
+
+   De link draagt utm_source=deel mee: zo zie je in GA hoeveel bezoek er
+   via doorsturen binnenkomt, los van de QR-dragers.
+   ============================================================ */
+var DEEL_URL = "https://vvstaphorst-united.nl/united?utm_source=deel&utm_medium=whatsapp&utm_campaign=united";
+
+function deelTekst() {
+  var vrij = document.getElementById("t-vrij");
+  var n = vrij ? parseInt(vrij.textContent, 10) : NaN;
+  var plekken = isNaN(n)
+    ? "Er is plek voor 100 bedrijven, elk logo even groot."
+    : "Er zijn nog " + n + " plekken vrij, elk logo even groot.";
+  return "Staphorst United: Staphorster ondernemers dragen samen de jeugd van vv Staphorst. "
+    + "500 euro per jaar, geen contract, 100% voor de jeugd. " + plekken + " Kijk maar:";
+}
+
+function meetDeel(plek, methode) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "deel_klik", { plek: plek, methode: methode });
+  }
+}
+
+document.querySelectorAll("[data-deel]").forEach(function (knop) {
+  knop.addEventListener("click", function () {
+    var plek = knop.dataset.deel;
+    var tekst = deelTekst();
+    if (navigator.share) {
+      meetDeel(plek, "native");
+      navigator.share({ title: "Staphorst United", text: tekst, url: DEEL_URL })
+        .catch(function () { /* bezoeker klikte het deelvenster weg, geen melding */ });
+      return;
+    }
+    meetDeel(plek, "whatsapp");
+    window.open("https://wa.me/?text=" + encodeURIComponent(tekst + " " + DEEL_URL),
+      "_blank", "noopener");
+  });
+});
+
 /* Kanaal-volglink meten, zelfde consentpatroon als wa_click. */
 var kanaalLink = document.getElementById("kanaal-link");
 if (kanaalLink) kanaalLink.addEventListener("click", function () {
