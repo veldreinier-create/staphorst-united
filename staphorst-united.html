@@ -128,6 +128,13 @@
   .bar{background:var(--geel);height:100%;animation:vul 1s .15s ease-out backwards}
   @keyframes vul{from{width:0}}
   .teller .sub{color:#D9E6F5;font-size:13.5px;margin-top:9px}
+  /* mijlpaal: gaat vanzelf aan bij 50, 75 en 90 (zie mijlpaalTekst in het
+     script). Geel op kobalt, als de claimstrook van het bord. */
+  .mijlpaal{display:inline-block;background:var(--geel);color:var(--kobalt);
+    font-weight:900;font-style:italic;text-transform:uppercase;font-size:13.5px;
+    letter-spacing:.04em;padding:5px 10px;margin-top:10px;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);
+    padding-right:18px}
   .hero-cta{margin-top:14px}
   .hero-cta .gerust{color:#D9E6F5;font-size:12.5px;margin-top:8px;text-align:center}
   /* uitweg voor wie niet zelf beslist, als tekstlink: zichtbaar, maar
@@ -191,8 +198,35 @@
   .chip{background:var(--wit);border:1px solid var(--wolk-rand);border-radius:3px;
     padding:6px 10px;font-size:12px;font-weight:600;color:var(--kobalt);
     text-transform:uppercase;letter-spacing:.02em}
+  /* "nieuw" bij de laatste aanmelders: tijdelijk, iedereen is het een
+     keer, dus niemand blijft uitgelicht. */
+  .chip.nieuw{border-color:var(--kobalt);padding-right:7px}
+  .chip.nieuw i{font-style:normal;font-size:9.5px;background:var(--geel);color:var(--kobalt);
+    padding:1px 5px;margin-left:7px;border-radius:2px;vertical-align:1px;letter-spacing:.06em}
+  /* branchefilter boven de namen: knoppen, geen dropdown (één tik op mobiel) */
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .filters button{font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+    background:transparent;color:var(--kobalt);border:1.5px solid var(--kobalt);
+    border-radius:20px;padding:5px 11px;line-height:1.2}
+  .filters button[aria-pressed="true"]{background:var(--kobalt);color:#fff}
+  .filters button b{font-weight:900;margin-left:3px}
+  .proof .chip.weg{display:none}
+  .filter-leeg{font-size:13.5px;margin-top:10px}
   .quote{border-left:5px solid var(--geel);padding:4px 0 4px 16px;margin:16px 0 4px;
     color:var(--inkt);font-size:15.5px;font-style:italic}
+  /* stemmen van deelnemers: blijft verborgen tot STEMMEN gevuld is */
+  .stemmen{margin-top:20px}
+  .stemmen h3{font-weight:900;font-style:italic;text-transform:uppercase;color:var(--kobalt);
+    font-size:15px;margin-bottom:6px}
+  .stem{background:var(--wit);border:1px solid var(--wolk-rand);border-left:5px solid var(--geel);
+    border-radius:3px;padding:12px 14px;margin-top:8px}
+  .stem p{margin:0;font-style:italic}
+  .stem cite{display:block;font-style:normal;font-weight:600;font-size:12.5px;
+    color:var(--kobalt);margin-top:6px;text-transform:uppercase;letter-spacing:.03em}
+  /* foto in "Waarom de jeugd?": gele lijst, als het bord zelf */
+  .foto{margin:16px 0 4px;border:4px solid var(--geel);background:var(--kobalt-diep)}
+  .foto img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%}
+  .foto figcaption{font-size:12.5px;color:#D9E6F5;padding:6px 10px;background:var(--kobalt-diep)}
   .kanaalvolg{margin:14px 0 0;font-size:14.5px}
   .kanaalvolg a{text-decoration:underline;font-weight:700;color:var(--kobalt)}
 
@@ -232,6 +266,45 @@
   .btn .ico{width:22px;height:22px;flex:0 0 auto}
   .alt{font-size:13.5px;text-align:center;margin:14px 0 0}
   .alt a{text-decoration:underline;font-weight:600}
+
+  /* ============ TWIJFEL JE NOG? ============
+     Drie vragen, één tegelijk, daarna je eigen naam tussen de echte
+     namen. Zonder JS staan de drie antwoorden gewoon onder elkaar en
+     vallen naam- en tipstap weg (.alleen-js). */
+  .naad-kobalt-wolk{background:linear-gradient(to right bottom,var(--kobalt) 49.85%,var(--wolk) 50.15%)}
+  .naad-wolk-geel{background:linear-gradient(to right bottom,var(--wolk) 49.85%,var(--geel) 50.15%)}
+  .tw-voortgang{display:flex;gap:6px;margin:4px 0 14px}
+  .tw-voortgang i{width:20px;height:17px;background:var(--wolk-rand);
+    clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+  .tw-voortgang i.aan{background:var(--kobalt)}
+  .tw-stap{background:var(--wit);border:1px solid var(--wolk-rand);border-left:5px solid var(--geel);
+    border-radius:3px;padding:16px 16px 14px;margin-top:10px}
+  .tw-stap h3{font-weight:900;font-style:italic;text-transform:uppercase;color:var(--kobalt);
+    font-size:clamp(17px,4.6vw,20px);line-height:1.15}
+  .tw.js .tw-stap{display:none;margin-top:0}
+  .tw.js .tw-stap.actief{display:block}
+  .tw:not(.js) .alleen-js{display:none}
+  .tw-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  .tw-nav .btn{padding:11px 18px;font-size:14.5px}
+  .tw-skip{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13px;
+    color:var(--inkt);text-decoration:underline}
+  .tw-veld{display:flex;gap:8px;margin-top:10px}
+  .tw-veld input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--inkt);
+    border:2px solid var(--kobalt);border-radius:3px;padding:10px 12px;background:var(--wit)}
+  .tw-veld .btn{padding:10px 16px;font-size:14.5px;flex:0 0 auto}
+  .btn.kobalt{background:var(--kobalt);color:#fff;border:0;cursor:pointer}
+  .tw-plek{font-weight:900;font-style:italic;text-transform:uppercase;color:var(--kobalt);
+    font-size:clamp(22px,6vw,30px);line-height:1.05;margin-top:2px}
+  .tw-plek b{background:var(--geel);padding:0 6px}
+  .tw-bord{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+  .tw-bord .chip{font-size:11px;padding:5px 8px}
+  .tw-bord .chip.jij{background:var(--geel);border-color:var(--kobalt);border-width:2px;font-size:12.5px}
+  .tw-bord .chip.rest{background:transparent;border-style:dashed}
+  .tw-klein{font-size:12.5px;color:var(--inkt);opacity:.85}
+  .tw-tip{border-top:1px dashed var(--wolk-rand);margin-top:16px;padding-top:12px}
+  .getipt{background:var(--geel);color:var(--kobalt);font-weight:600;font-size:14px;
+    padding:9px 16px;text-align:center;border-bottom:4px solid var(--kobalt)}
+  .getipt a{font-weight:900;text-decoration:underline}
 
   footer{color:var(--inkt);font-size:13px;text-align:center;padding:26px 0 8px}
 
@@ -293,6 +366,10 @@
 <div class="gevel">
 <div class="bordlijst">
 
+  <!-- Alleen zichtbaar bij ?voor=Bedrijfsnaam (de tiplink uit "Twijfel je
+       nog?"). Wie getipt is, ziet als eerste zijn eigen naam. -->
+  <p class="getipt" id="getipt" hidden>Je bent getipt voor Staphorst United, <span id="getipt-naam"></span>. <a href="#twijfel">Kijk waar je naam staat</a></p>
+
   <!-- De kop, zoals het bord: crest-chevron, titel, claim. -->
   <header class="kop-zone">
     <div class="kop">
@@ -325,7 +402,11 @@
           <span class="big" id="t-vrij">77</span>
         </div>
         <div class="barwrap" aria-hidden="true"><div class="bar" id="t-bar" style="width:23%"></div></div>
-        <p class="sub">De eerste <span id="t-sub">23</span> staan er al, schouder aan schouder. Er kunnen er maar 100 op. Wie volgt?</p>
+        <p class="sub" id="t-sub-wrap">De eerste <span id="t-sub">23</span> staan er al, schouder aan schouder. Er kunnen er maar 100 op. Wie volgt?</p>
+        <!-- Mijlpaal: leeg en verborgen tot de teller een grens haalt
+             (50, 75, 90). Geen nep-urgentie, alleen de echte stand. -->
+        <span class="mijlpaal" id="mijlpaal" hidden></span>
+        <p class="sub" id="t-sub-mijlpaal" hidden></p>
       </div>
       <div class="hero-cta">
         <!-- De href is het vangnet zonder JavaScript; het script onderaan
@@ -377,7 +458,20 @@
              een naam via beheer/united-editor.html (of met de hand in dat
              bestand); deze pagina tekent zichzelf opnieuw. De teller
              bovenaan telt mee, dat gaat vanzelf. -->
+        <!-- Branchefilter (okt 2026): "mijn vakgenoten doen al mee" werkt
+             sterker dan elk argument. De branche per naam staat in
+             assets/united-branches.js; de volgorde van de chips blijft de
+             bordvolgorde, er wordt alleen verborgen, nooit gesorteerd.
+             Zonder JS staan alle namen gewoon zichtbaar. -->
+        <div class="filters" id="filters" role="group" aria-label="Filter op branche"></div>
         <div class="proof" id="proof"></div>
+        <p class="filter-leeg" id="filter-leeg" hidden></p>
+        <!-- Stemmen van deelnemers: gevuld vanuit STEMMEN in het script.
+             Leeg = onzichtbaar. -->
+        <div class="stemmen" id="stemmen" hidden>
+          <h3>Waarom ik meedoe</h3>
+          <div id="stemmen-lijst"></div>
+        </div>
         <!-- Kanaal-volglink: bewust een tekstlink en geen knop, zodat de
              WhatsApp-CTA de enige primaire actie van de pagina blijft. -->
         <p class="kanaalvolg">Elke nieuwe naam op het bord melden we op ons WhatsApp-kanaal.
@@ -390,6 +484,12 @@
     <section class="blok -kobalt">
       <div class="in">
         <h2>Waarom de jeugd?</h2>
+        <!-- Kampioenen 2026: toestemming geregeld (zie assets/photos/LEES-MIJ.txt).
+             Nieuwe foto's met herkenbare kinderen: eerst toestemming ouders. -->
+        <figure class="foto">
+          <img src="assets/photos/kampioenen-2026.jpg" alt="Jeugdspelers van vv Staphorst vieren de titel in geel-blauw shirt" width="1600" height="744" loading="lazy">
+          <figcaption>Kampioenen 2026. Hier doe je het voor.</figcaption>
+        </figure>
         <p>De jeugd is de club van morgen, en in Staphorst betekent dat iets. Hier groeit talent op het veld zoals de bedrijven groeien in het dorp: van onderaf, generatie op generatie. En juist wie vroeger zelf langs de lijn bleef, gunt zijn kinderen die plek nu des te meer.</p>
         <p>De club kiest daar nu vol voor. Er is weer een jeugdbestuur, de jongste teams trainen met een professionele aanpak (FrontRow), en de nieuwe velden en kunstgrasvelden liggen er. De jeugd staat voorop.</p>
         <p>Staphorst United is het antwoord van de ondernemers. Honderd bedrijven die er samen en structureel geld naast zetten, alleen voor de jeugd. Zodat de opleiding kan doorpakken, en ambitie nooit op geld hoeft te wachten.</p>
@@ -405,7 +505,71 @@
       </div>
     </section>
 
-    <div class="naad naad-kobalt-geel" aria-hidden="true"></div>
+    <div class="naad naad-kobalt-wolk" aria-hidden="true"></div>
+
+    <!-- TWIJFEL JE NOG? (okt 2026). Drie bezwaren in de woorden van de
+         ondernemer zelf, niet de vragen die de club graag beantwoordt.
+         Prijs zit er bewust niet bij: die staat al vier keer op de pagina
+         en is bij 500 euro niet het echte bezwaar. Daarna de klap: je
+         eigen naam tussen de echte namen. Plekken op het bord worden
+         geloot, dus we tonen een volgnummer, nooit een vakje.
+         Feiten alleen uit deze pagina; nieuwe beloftes eerst langs Reinier. -->
+    <section class="blok -wolk tw" id="twijfel">
+      <div class="in">
+        <h2>Twijfel je nog?</h2>
+        <p class="lead">Drie eerlijke antwoorden. Daarna zie je je eigen naam op het bord.</p>
+        <div class="tw-voortgang alleen-js" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+        <div class="tw-stap" data-stap="0">
+          <h3>Ik sponsor de club al. Waarom dit erbij?</h3>
+          <p>Omdat dit iets anders is. Een bord langs het veld is reclame. Dit is je naam tussen honderd Staphorster bedrijven, en het geld gaat alleen naar de jeugd. Je bestaande sponsoring blijft gewoon staan, dit komt erbovenop.</p>
+          <div class="tw-nav alleen-js"><button type="button" class="btn kobalt" data-tw="volgende">Volgende</button><button type="button" class="tw-skip" data-tw="naam">Laat mijn naam zien</button></div>
+        </div>
+
+        <div class="tw-stap" data-stap="1">
+          <h3>Wat levert 500 euro mij op?</h3>
+          <p>Geen klanten, dat gaan we je ook niet beloven. Wel je naam op het bord, even groot als de grootste werkgever van het dorp. En in 2027 draagt de hele jeugd van Staphorst het teken van het collectief op het shirt. Geen contract.</p>
+          <div class="tw-nav alleen-js"><button type="button" class="btn kobalt" data-tw="volgende">Volgende</button><button type="button" class="tw-skip" data-tw="naam">Laat mijn naam zien</button></div>
+        </div>
+
+        <div class="tw-stap" data-stap="2">
+          <h3>Kan het niet volgend jaar?</h3>
+          <p>Kan. Maar er zijn 100 plekken en vol is vol. <span class="tw-n">Een flink aantal</span> Staphorster bedrijven gingen je al voor. Wie nu instapt, is oprichter van het eerste uur.</p>
+          <div class="tw-nav alleen-js"><button type="button" class="btn kobalt" data-tw="volgende">Laat mijn naam zien</button></div>
+        </div>
+
+        <div class="tw-stap alleen-js" data-stap="3">
+          <h3>Hoe heet jouw bedrijf?</h3>
+          <form class="tw-veld" id="tw-naam-form">
+            <label for="tw-naam" style="position:absolute;left:-9999px">Naam van je bedrijf</label>
+            <input id="tw-naam" name="naam" maxlength="40" autocomplete="organization" placeholder="Bijvoorbeeld Bakkerij Jansen" required>
+            <button type="submit" class="btn kobalt">Laat zien</button>
+          </form>
+        </div>
+
+        <div class="tw-stap alleen-js" data-stap="4" aria-live="polite">
+          <p class="tw-klein" id="tw-kop">Zo sta je erbij:</p>
+          <p class="tw-plek" id="tw-plek"></p>
+          <div class="tw-bord" id="tw-bord"></div>
+          <p class="tw-klein" id="tw-uitleg">Een voorbeeld: je echte plek op het bord wordt geloot. Je staat er pas echt op als je appt.</p>
+          <div class="cta" id="tw-mee-wrap">
+            <a class="btn wa" id="tw-mee" href="#" target="_blank" rel="noopener"><span>Zet mij op het bord<small>Appje met je bedrijfsnaam staat klaar</small></span></a>
+          </div>
+          <div class="tw-tip">
+            <h3>Wie hoort hier ook bij?</h3>
+            <p>Tip een ondernemer. Die krijgt een link en ziet zijn eigen naam al op het bord staan.</p>
+            <form class="tw-veld" id="tw-tip-form">
+              <label for="tw-tip" style="position:absolute;left:-9999px">Naam van het bedrijf dat je tipt</label>
+              <input id="tw-tip" name="tip" maxlength="40" placeholder="Bedrijfsnaam" required>
+              <button type="submit" class="btn wa">Tip via app</button>
+            </form>
+          </div>
+          <p class="alt"><button type="button" class="tw-skip" data-tw="opnieuw">Andere naam proberen</button></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="naad naad-wolk-geel" aria-hidden="true"></div>
 
     <section class="blok -geel">
       <div class="in">
@@ -490,6 +654,7 @@
 </div>
 
 <script src="assets/united-deelnemers.js"></script>
+<script src="assets/united-branches.js"></script>
 <script src="assets/vvs-live.js"></script>
 <script>
 /* ============================================================
@@ -510,6 +675,15 @@
 const NUMMER = "31642943118";
 const FOTO_IN_KOP = false;
 const TOTAAL = 100;
+/* NIEUW_AANTAL: zoveel van de laatste namen krijgen tijdelijk het label
+   "nieuw". De editor zet een nieuwe deelnemer achteraan, dus de laatste
+   namen zijn de nieuwste. 0 = geen labels. */
+const NIEUW_AANTAL = 3;
+/* STEMMEN: korte quotes van deelnemers, "Waarom ik meedoe". Eén zin,
+   met naam en bedrijf, eerst akkoord van de persoon zelf. Leeg = het
+   blok blijft verborgen. Maximaal drie tonen.
+   Voorbeeld: { tekst: "Omdat mijn jongens hier voetballen.", naam: "Jan Jansen", bedrijf: "Bakkerij Jansen" } */
+const STEMMEN = [];
 
 const BERICHT = {
   meedoen: "Ik wil meedoen met Staphorst United",
@@ -600,17 +774,118 @@ if (FOTO_IN_KOP) document.body.classList.add("met-foto");
    gebouwd is). Bewust met createElement (geen innerHTML-string):
    een bedrijfsnaam met een " of < erin mag de pagina nooit kunnen
    breken, ook al komt de data van achter een wachtwoord. */
+var BRANCHES = window.VVS_UNITED_BRANCHES || {};
+var BRANCHE_VAN = window.VVS_UNITED_BRANCHE_PER_NAAM || {};
+var filterActief = "alle";
+
+function brancheVan(naam) {
+  var b = BRANCHE_VAN[naam];
+  return (b && BRANCHES[b]) ? b : "overig";
+}
+
+/* Filterknoppen: alleen branches die op het bord voorkomen, met aantal.
+   "Overig" komt achteraan. GA-event branche_filter {branche}. */
+function tekenFilters(deelnemers) {
+  var wrap = document.getElementById("filters");
+  if (!wrap) return;
+  var telling = {};
+  deelnemers.forEach(function (d) { var b = brancheVan(d.naam); telling[b] = (telling[b] || 0) + 1; });
+  var sleutels = Object.keys(BRANCHES).filter(function (b) { return telling[b]; });
+  if (sleutels.length < 2) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = "";
+  [["alle", "Alle", deelnemers.length]].concat(sleutels.map(function (b) { return [b, BRANCHES[b], telling[b]]; }))
+    .forEach(function (f) {
+      var k = document.createElement("button");
+      k.type = "button"; k.dataset.branche = f[0];
+      k.setAttribute("aria-pressed", f[0] === filterActief ? "true" : "false");
+      k.appendChild(document.createTextNode(f[1]));
+      var n = document.createElement("b"); n.textContent = f[2]; k.appendChild(n);
+      wrap.appendChild(k);
+    });
+}
+
+function pasFilterToe() {
+  var chips = document.querySelectorAll("#proof .chip");
+  var zichtbaar = 0;
+  chips.forEach(function (c) {
+    var weg = filterActief !== "alle" && c.dataset.branche !== filterActief;
+    c.classList.toggle("weg", weg);
+    if (!weg) zichtbaar++;
+  });
+  document.querySelectorAll("#filters button").forEach(function (k) {
+    k.setAttribute("aria-pressed", k.dataset.branche === filterActief ? "true" : "false");
+  });
+  var leeg = document.getElementById("filter-leeg");
+  if (leeg) {
+    leeg.hidden = zichtbaar > 0;
+    leeg.textContent = zichtbaar ? "" : "Nog niemand uit deze branche. Jij de eerste?";
+  }
+}
+
+(function () {
+  var wrap = document.getElementById("filters");
+  if (!wrap) return;
+  wrap.addEventListener("click", function (e) {
+    var k = e.target.closest("button[data-branche]");
+    if (!k) return;
+    filterActief = k.dataset.branche;
+    pasFilterToe();
+    if (typeof window.gtag === "function") window.gtag("event", "branche_filter", { branche: filterActief });
+  });
+})();
+
+/* Mijlpalen: alleen echte standen, van hoog naar laag getest. */
+function mijlpaalTekst(vergeven) {
+  if (vergeven >= TOTAAL) return ["Het bord is vol", "Honderd Staphorster bedrijven, allemaal even groot. Dank."];
+  if (vergeven >= 90) return ["Laatste 10 plekken", "Nog " + (TOTAAL - vergeven) + " en het bord is vol. Wie pakt een van de laatste plekken?"];
+  if (vergeven >= 75) return ["Driekwart staat", "Nog " + (TOTAAL - vergeven) + " plekken. De laatste loodjes."];
+  if (vergeven >= 50) return ["Halverwege", "De helft van het bord staat. Wie maakt de tweede helft vol?"];
+  return null;
+}
+
+function tekenStemmen() {
+  var blok = document.getElementById("stemmen");
+  var lijst = document.getElementById("stemmen-lijst");
+  if (!blok || !lijst) return;
+  var stemmen = STEMMEN.filter(function (s) { return s && s.tekst && s.naam; }).slice(0, 3);
+  blok.hidden = stemmen.length === 0;
+  lijst.innerHTML = "";
+  stemmen.forEach(function (s) {
+    var el = document.createElement("blockquote"); el.className = "stem";
+    var p = document.createElement("p"); p.textContent = "“" + s.tekst + "”"; el.appendChild(p);
+    var c = document.createElement("cite"); c.textContent = s.naam + (s.bedrijf ? ", " + s.bedrijf : ""); el.appendChild(c);
+    lijst.appendChild(el);
+  });
+}
+
 function tekenDeelnemers(deelnemers) {
   const proof = document.getElementById("proof");
   proof.innerHTML = "";
-  deelnemers.forEach(function (d) {
+  var nieuwVanaf = NIEUW_AANTAL > 0 ? Math.max(0, deelnemers.length - NIEUW_AANTAL) : deelnemers.length;
+  deelnemers.forEach(function (d, i) {
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.textContent = d.naam;
+    chip.dataset.branche = brancheVan(d.naam);
+    if (i >= nieuwVanaf) {
+      chip.classList.add("nieuw");
+      var tag = document.createElement("i"); tag.textContent = "nieuw"; chip.appendChild(tag);
+    }
     proof.appendChild(chip);
   });
+  tekenFilters(deelnemers);
+  pasFilterToe();
 
   const vergeven = deelnemers.length;
+  var mp = mijlpaalTekst(vergeven);
+  var mpEl = document.getElementById("mijlpaal");
+  var subStd = document.getElementById("t-sub-wrap");
+  var subMp = document.getElementById("t-sub-mijlpaal");
+  if (mpEl && subStd && subMp) {
+    mpEl.hidden = !mp; subMp.hidden = !mp; subStd.hidden = !!mp;
+    mpEl.textContent = mp ? mp[0] : "";
+    subMp.textContent = mp ? mp[1] : "";
+  }
   const vrij = Math.max(0, TOTAAL - vergeven);
   const pct = Math.max(0, Math.min(100, Math.round(vergeven / TOTAAL * 100)));
   document.getElementById("t-vergeven").textContent = vergeven;
@@ -623,10 +898,153 @@ function tekenDeelnemers(deelnemers) {
   /* style.width staat meteen op de eindstand (meetbaar en zonder JS-races);
      de vul-animatie bij binnenkomst is puur visueel (CSS @keyframes). */
   document.getElementById("t-bar").style.width = pct + "%";
+
+  HUIDIG = deelnemers;
+  document.querySelectorAll(".tw-n").forEach(function (el) { el.textContent = vergeven; });
+  if (twLaatste) twToon(twLaatste, twGetipt);
+}
+var HUIDIG = [];
+var twLaatste = "";   /* laatst getoonde naam, zodat een live-update het resultaat ververst */
+var twGetipt = false;
+
+/* ============================================================
+   TWIJFEL JE NOG?
+   Stap 0-2: de drie vragen. Stap 3: bedrijfsnaam. Stap 4: je naam
+   als volgnummer tussen de echte namen, plus "Zet mij op het bord"
+   (wa.me met je naam erin) en "Tip een ondernemer".
+
+   De tip is een link met ?voor=Naam. Wie hem opent, krijgt bovenaan
+   een gele strook en ziet in dit blok meteen zijn eigen naam staan.
+   Er wordt niets opgeslagen of verstuurd: de naam leeft alleen in de
+   link en wordt met textContent getekend (nooit innerHTML), maximaal
+   40 tekens, stuurtekens eruit.
+
+   GA-events (alleen met toestemming): twijfel_stap {stap},
+   naam_ingevuld {getipt}, tip_verstuurd {methode}, en wa_click met
+   bericht "meedoen-naam" voor de klik op "Zet mij op het bord".
+   ============================================================ */
+function twMeet(naam, data) {
+  if (typeof window.gtag === "function") window.gtag("event", naam, data || {});
+}
+function twSchoon(s) {
+  return String(s || "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+}
+var twSectie = document.getElementById("twijfel");
+var twStappen = twSectie ? twSectie.querySelectorAll(".tw-stap") : [];
+var twHuidig = 0;
+
+function twGa(n, stil) {
+  twHuidig = n;
+  twStappen.forEach(function (s) { s.classList.toggle("actief", +s.dataset.stap === n); });
+  twSectie.querySelectorAll(".tw-voortgang i").forEach(function (i, k) {
+    i.classList.toggle("aan", k <= Math.min(n, 3));
+  });
+  if (!stil) twMeet("twijfel_stap", { stap: n });
+}
+
+function twToon(naam, getipt) {
+  twLaatste = naam;
+  twGetipt = !!getipt;
+  var bord = document.getElementById("tw-bord");
+  var kop = document.getElementById("tw-kop");
+  var plek = document.getElementById("tw-plek");
+  var uitleg = document.getElementById("tw-uitleg");
+  var meeWrap = document.getElementById("tw-mee-wrap");
+  var al = HUIDIG.filter(function (d) { return d.naam.toLowerCase() === naam.toLowerCase(); })[0];
+  var nr = HUIDIG.length + 1;
+
+  bord.innerHTML = "";
+  /* Een greep uit het bord (bordvolgorde, niemand uitgelicht), de rest
+     als "+N", en jouw naam als laatste in geel. */
+  var TOON = 10;
+  HUIDIG.slice(0, TOON).forEach(function (d) {
+    var c = document.createElement("span");
+    c.className = "chip"; c.textContent = d.naam; bord.appendChild(c);
+  });
+  if (HUIDIG.length > TOON) {
+    var r = document.createElement("span");
+    r.className = "chip rest"; r.textContent = "+ " + (HUIDIG.length - TOON) + " anderen";
+    bord.appendChild(r);
+  }
+
+  if (al) {
+    kop.textContent = "Goed nieuws:";
+    plek.textContent = al.naam + " staat er al op.";
+    uitleg.textContent = "Dan weet je wat je te doen staat: tip er één die nog ontbreekt.";
+    meeWrap.hidden = true;
+  } else {
+    var jij = document.createElement("span");
+    jij.className = "chip jij"; jij.textContent = naam;
+    bord.appendChild(jij);
+    kop.textContent = getipt ? "Je bent getipt. Zo sta je erbij:" : "Zo sta je erbij:";
+    plek.innerHTML = "";
+    plek.appendChild(document.createTextNode("Nummer "));
+    var b = document.createElement("b"); b.textContent = nr; plek.appendChild(b);
+    plek.appendChild(document.createTextNode(" van " + TOTAAL));
+    uitleg.textContent = "Een voorbeeld: je echte plek op het bord wordt geloot. Je staat er pas echt op als je appt.";
+    meeWrap.hidden = false;
+    var mee = document.getElementById("tw-mee");
+    mee.href = "https://wa.me/" + NUMMER + "?text=" + encodeURIComponent(naam + " doet mee met Staphorst United.");
+  }
+  twGa(4, true);
+}
+
+if (twSectie) {
+  twSectie.classList.add("js");
+  twSectie.addEventListener("click", function (e) {
+    var k = e.target.closest("[data-tw]");
+    if (!k) return;
+    var actie = k.dataset.tw;
+    if (actie === "volgende") twGa(twHuidig + 1);
+    else if (actie === "naam") twGa(3);
+    else if (actie === "opnieuw") { twLaatste = ""; document.getElementById("tw-naam").value = ""; twGa(3); }
+    if (twHuidig === 3) document.getElementById("tw-naam").focus();
+  });
+  document.getElementById("tw-naam-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var naam = twSchoon(document.getElementById("tw-naam").value);
+    if (!naam) return;
+    twMeet("naam_ingevuld", { getipt: false });
+    twToon(naam, false);
+  });
+  document.getElementById("tw-mee").addEventListener("click", function () {
+    twMeet("wa_click", { bericht: "meedoen-naam", plek: "twijfel" });
+  });
+  document.getElementById("tw-tip-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var tip = twSchoon(document.getElementById("tw-tip").value);
+    if (!tip) return;
+    var url = "https://vvstaphorst-united.nl/united?voor=" + encodeURIComponent(tip)
+      + "&utm_source=tip&utm_medium=whatsapp&utm_campaign=united";
+    var tekst = "Ik zag " + tip + " nog niet op het bord van Staphorst United. "
+      + "Staphorster ondernemers dragen samen de jeugd van vv Staphorst: 500 euro per jaar, geen contract, 100% voor de jeugd. "
+      + "Je naam staat al klaar:";
+    if (navigator.share) {
+      twMeet("tip_verstuurd", { methode: "native" });
+      navigator.share({ title: "Staphorst United", text: tekst, url: url }).catch(function () {});
+      return;
+    }
+    twMeet("tip_verstuurd", { methode: "whatsapp" });
+    window.open("https://wa.me/?text=" + encodeURIComponent(tekst + " " + url), "_blank", "noopener");
+  });
 }
 
 const DEELNEMERS = window.VVS_UNITED_DEELNEMERS || [];
 tekenDeelnemers(DEELNEMERS);
+tekenStemmen();
+
+/* Getipt? ?voor=Naam zet strook bovenaan aan en toont meteen het resultaat. */
+(function () {
+  if (!twSectie) return;
+  var voor = "";
+  try { voor = twSchoon(new URLSearchParams(location.search).get("voor")); } catch (e) {}
+  if (!voor) { twGa(0, true); return; }
+  document.getElementById("getipt-naam").textContent = voor;
+  document.getElementById("getipt").hidden = false;
+  document.getElementById("tw-naam").value = voor;
+  twMeet("naam_ingevuld", { getipt: true });
+  twToon(voor, true);
+})();
 
 if (window.VVS_LIVE) {
   VVS_LIVE.volg("united", DEELNEMERS, function (verse) { tekenDeelnemers(verse); });

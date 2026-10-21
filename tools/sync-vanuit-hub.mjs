@@ -2,8 +2,8 @@
    SYNC-VANUIT-HUB, ververst deze repo vanuit de sponsorhub-bron.
 
    DE BRON VAN WAARHEID is en blijft de hub:
-   _OUTPUTS/affiliate-vvstaphorst (op Reiniers werk-pc, twee mappen
-   omhoog naast 01_CODE). Deze repo is een zelfstandige, deelbare
+   01_CODE/vvstaphorst-hub (op Reiniers werk-pc, naast deze repo
+   in 01_CODE). Deze repo is een zelfstandige, deelbare
    kopie van alleen de Staphorst United-pagina met precies de
    bestanden die die pagina nodig heeft. Wijzig de pagina dus in de
    hub-bron (met de vaste keten: check → publiceer → deploy) en draai
@@ -32,7 +32,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "..");
-const BRON = path.resolve(REPO, "..", "..", "_OUTPUTS", "affiliate-vvstaphorst");
+const BRON = path.resolve(REPO, "..", "vvstaphorst-hub");
 
 if (!fs.existsSync(path.join(BRON, "staphorst-united.html"))) {
   console.error("Hub-bron niet gevonden op " + BRON);

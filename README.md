@@ -25,7 +25,7 @@ De deelnemerslijst en de sponsordata worden **uitsluitend** beheerd via de behee
 
 ## Voor de beheerder van deze repo (sync met de hub)
 
-De bron van waarheid voor de pagina is de sponsorhub-broncode (map `_OUTPUTS/affiliate-vvstaphorst` op de werk-pc). Na een wijziging daar:
+De bron van waarheid voor de pagina is de sponsorhub-broncode (map `01_CODE/vvstaphorst-hub` op de werk-pc). Na een wijziging daar:
 
 ```
 node tools/sync-vanuit-hub.mjs

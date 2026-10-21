@@ -19,6 +19,33 @@
      Ook GA blijft dan bewust uit: zonder cookiebalk geen toestemming, dus
      geen meting (AVG). De pagina zelf (hero, teller, namen) doet gewoon
      alles; alleen dit gedeelde chrome slaan we over. */
+  /* ---------- Teller zonder cookies: vóór de embed-afslag ----------
+     Bewust hier, boven de return hierboven: juist de embed en de bezoeker
+     die de cookiebalk weigert vallen buiten GA, en dat zijn precies de
+     twee gaten die we willen dichten. Er gaat alleen een pad mee, geen
+     cookie, geen id, geen enkel gegeven over de bezoeker; zie de
+     toelichting bij "tel" in netlify/functions/vvs-data.mjs.
+     Mislukt het, dan gebeurt er niets: meten mag een pagina nooit hinderen. */
+  try {
+    var telPad = location.pathname;
+    var eigenHost = /(^|\.)vvstaphorst-united\.nl$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+    var lokaal = /^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+    /* Een kopie van deze pagina op de clubsite (de staphorst-united-repo)
+       draait op een vreemde host en telt daarom naar het volledige adres,
+       met "clubsite:" ervoor. Dat verkeer is nu volledig onzichtbaar: GA
+       meet er niet en de kopie staat niet op onze server. */
+    var telUrl = eigenHost ? "/vvs-data/tel" : "https://vvstaphorst-united.nl/vvs-data/tel";
+    if (!eigenHost) telPad = "clubsite:" + telPad;
+    if (!lokaal && !/^\/beheer(\/|$)/.test(telPad)) {
+      var lichaam = JSON.stringify({ pad: telPad });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(telUrl, new Blob([lichaam], { type: "text/plain;charset=UTF-8" }));
+      } else {
+        fetch(telUrl, { method: "POST", body: lichaam, headers: { "content-type": "text/plain;charset=UTF-8" }, keepalive: true }).catch(function () {});
+      }
+    }
+  } catch (e) { /* teller is bijzaak */ }
+
   if (/[?&]embed=1(&|$)/.test(location.search)) return;
 
   /* ---------- Club-links: één plek voor de hele site ---------- */
@@ -106,8 +133,11 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Meten van bezoek");
     bar.innerHTML =
-      '<p>We meten graag welke acties aanslaan. Dat plaatst een statistiek-cookie van Google Analytics. ' +
-      'Liever niet? Dan werkt de site precies hetzelfde. <a href="' + HUB + 'privacy.html">Privacyverklaring</a></p>' +
+      // Op mobiel een kortere zin (vcb-kort): de balk mag daar de pagina niet
+      // opeten. Google Analytics en de privacylink blijven in beide staan.
+      '<p><span class="vcb-lang">We meten graag welke acties aanslaan. Dat plaatst een statistiek-cookie van Google Analytics. ' +
+      'Liever niet? Dan werkt de site precies hetzelfde.</span>' +
+      '<span class="vcb-kort">Mogen we meten met een Google Analytics-cookie? De site werkt hoe dan ook.</span> <a href="' + HUB + 'privacy.html">Privacyverklaring</a></p>' +
       '<div class="vvs-cookieknoppen">' +
         '<button type="button" class="vcb-nee">Nee, niet meten</button>' +
         '<button type="button" class="vcb-ja">Ja, meten mag</button>' +
@@ -208,7 +238,8 @@
     ".vvs-cookiebar button{font-family:inherit;font-weight:700;font-size:14px;border-radius:9px;padding:11px 16px;min-height:44px;cursor:pointer;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff}" +
     ".vvs-cookiebar button.vcb-ja{background:#FFF000;color:#071D60;border-color:#FFF000}" +
     ".vvs-cookiebar button:focus-visible{outline:3px solid #FFF000;outline-offset:2px}" +
-    "@media(max-width:640px){.vvs-cookiebar{flex-direction:column;align-items:stretch;gap:12px}.vvs-cookiebar .vvs-cookieknoppen button{flex:1}}" +
+    ".vvs-cookiebar .vcb-kort{display:none}" +
+    "@media(max-width:640px){.vvs-cookiebar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px}.vvs-cookiebar p{font-size:12.5px;line-height:1.4}.vvs-cookiebar .vcb-lang{display:none}.vvs-cookiebar .vcb-kort{display:inline}.vvs-cookieknoppen{gap:8px}.vvs-cookiebar .vvs-cookieknoppen button{flex:1;font-size:13px;padding:8px 10px;min-height:40px}}" +
     "@media(max-width:1059px){.vvs-nav a:not(.vcta){display:none}.vvs-burger{display:inline-flex}.vvs-nav a.vcta{padding:11px 12px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}}" +
     ".vvs-mobielmenu{display:none;background:#071D60;border-top:1px solid rgba(255,255,255,.14)}" +
     ".vvs-mobielmenu.open{display:block}" +
@@ -358,7 +389,13 @@
      verkoopt zichzelf niet als pilot — een "wij zijn nog in onderzoek"-popup
      zou daar de conversie ondermijnen in plaats van helpen. */
   var POPUP_KEY = "vvs-pilot-popup-gezien";
-  var opUnitedpagina = /staphorst-united\.html$/.test(location.pathname) || /^\/united\/?$/.test(location.pathname);
+  /* Op pad alleen was niet genoeg: vvstaphorst-united.nl/ serveert de
+     United-pagina via een rewrite met pad "/", en kreeg de popup dus wél.
+     De canonical-link hoort bij de pagina zelf, dus die werkt op elk pad
+     en ook op een kopie op de clubsite. */
+  var opUnitedpagina = /staphorst-united\.html$/.test(location.pathname) ||
+    /^\/united\/?$/.test(location.pathname) ||
+    !!document.querySelector('link[rel="canonical"][href*="staphorst-united.html"]');
 
   function popupTonen() {
     if (opBeheerpagina || opUnitedpagina) return false;
@@ -482,22 +519,37 @@
   }
   bouwFooter();
 
-  /* ---------- 3. Sponsorwand (Hoofd / Top / Goud) vóór de footer, data uit sponsoren.js ---------- */
+  /* ---------- 3. Sponsorwand (Hoofd / Top / Goud) vóór de footer, data uit sponsoren.js ----------
+     De data komt live uit /vvs-data/sponsoren (beheer) en deze wand draait
+     ook op de clubsite. Daarom gaat elke waarde door esc() en elke link
+     door veiligeUrl(): een naam met een " of < mag de pagina nooit breken
+     of er script in zetten (audit 13 okt 2026). De server keurt zulke data
+     ook af; dit is de tweede laag. */
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function veiligeUrl(u) {
+    return /^https?:\/\//i.test(String(u || "")) ? esc(u) : "";
+  }
   function tegel(s) {
     var fb = !s.logo;
+    var naam = esc(s.naam);
     var binnen = s.logo
-      ? '<img src="' + P + "assets/logos/" + s.logo + '" alt="' + s.naam + '" loading="lazy" onerror="this.parentNode.textContent=\'' + s.naam.replace(/'/g, "") + '\'">'
+      // Laadfout: naam als tekst tonen, via textContent uit het alt-attribuut (geen naam in de handler-string).
+      ? '<img src="' + P + "assets/logos/" + esc(s.logo) + '" alt="' + naam + '" loading="lazy" onerror="this.parentNode.textContent=this.alt">'
       // Geen logo? Dan een trotse VVS-tegel: crest-watermerk + naam + geel lint.
       : '<span class="fb-crest" style="background-image:url(' + P + 'assets/logos/vvs-crest.svg)"></span>' +
-        '<span class="fb-naam">' + s.naam + '</span><span class="fb-lint">GEEL-BLAUW TROTS</span>';
+        '<span class="fb-naam">' + naam + '</span><span class="fb-lint">GEEL-BLAUW TROTS</span>';
     // donker: logo met een donkere achtergrond of een lichte tekst die op wit
     // wegvalt (bv. Mussche, Stiptwerk, Luyckx, LK) krijgt een donkere tegel.
     // potlood: sponsor nog niet definitief; vervaagde tegel zonder link.
     var klasse = "tile" + (fb ? " vvs-fb" : "") + (s.donker && s.logo ? " donker" : "") + (s.potlood ? " potlood" : "");
-    if (s.web && !s.potlood) {
-      return '<a class="' + klasse + '" href="' + s.web + '" target="_blank" rel="noopener" title="' + s.naam + '" style="text-decoration:none;color:#3A4356">' + binnen + "</a>";
+    if (veiligeUrl(s.web) && !s.potlood) {
+      return '<a class="' + klasse + '" href="' + veiligeUrl(s.web) + '" target="_blank" rel="noopener" title="' + naam + '" style="text-decoration:none;color:#3A4356">' + binnen + "</a>";
     }
-    return '<div class="' + klasse + '" title="' + s.naam + '">' + binnen + "</div>";
+    return '<div class="' + klasse + '" title="' + naam + '">' + binnen + "</div>";
   }
 
   function bouwWand() {
@@ -512,9 +564,9 @@
     if (hoofd.length) {
       var h = hoofd[0];
       html += '<div class="tier-groep hoofd"><p class="tier-naam">Hoofdsponsor</p>' +
-        '<a class="hoofd-tile" href="' + (h.web || HUB + "sponsoren.html") + '" target="_blank" rel="noopener">' +
-        (h.logo ? '<img src="' + P + "assets/logos/" + h.logo + '" alt="' + h.naam + '">' : "") +
-        '<span class="ht-txt"><b>' + h.naam.replace(" BV", "") + "</b><span>" + (h.web ? "Bezoek de webshop →" : "") + "</span></span></a></div>";
+        '<a class="hoofd-tile" href="' + (veiligeUrl(h.web) || HUB + "sponsoren.html") + '" target="_blank" rel="noopener">' +
+        (h.logo ? '<img src="' + P + "assets/logos/" + esc(h.logo) + '" alt="' + esc(h.naam) + '">' : "") +
+        '<span class="ht-txt"><b>' + esc(h.naam.replace(" BV", "")) + "</b><span>" + (veiligeUrl(h.web) ? "Bezoek de webshop →" : "") + "</span></span></a></div>";
     }
     [["Top", "Topsponsors"], ["Goud", "Goudsponsors"]].forEach(function (g) {
       var groep = data.filter(function (s) { return s.tier === g[0]; })
