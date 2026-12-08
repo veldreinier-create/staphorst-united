@@ -2,6 +2,19 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
+<script>
+/* /united/ met een schuine streep erachter toont deze pagina ook (de regel in
+   _redirects vuurt dan nog), maar dan kloppen de relatieve paden niet meer:
+   geen opmaak, geen plaatjes en links naar pagina's die niet bestaan. Zo
+   stond het op 20 nov 2026 live. Netlify behandelt /united en /united/ in een
+   regel als hetzelfde adres, dus een omleiding in _redirects kan dit niet
+   oplossen; de pagina stuurt zichzelf door naar het adres zonder streep.
+   Alleen op de eigen hosts: een kopie op een andere site mag wel in een map
+   /united/ staan. Zelfde hostregel als EIGEN_HOST in assets/site-chrome.js. */
+if (/\/united\/+$/.test(location.pathname) && /(^|\.)vvstaphorst-united\.nl$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
+  location.replace(location.pathname.replace(/\/+$/, "") + location.search + location.hash);
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staphorst United: doe mee</title>
 <meta name="description" content="Staphorst United, het jeugdcollectief van vv Staphorst: 100 bedrijven, elk logo even groot, 500 euro per jaar en 100% voor de jeugd. Meedoen kost een appje.">
@@ -135,6 +148,12 @@
     letter-spacing:.04em;padding:5px 10px;margin-top:10px;
     clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);
     padding-right:18px}
+  .teller .beweging{color:#fff;font-weight:600}
+  .kanaal-knop{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+    color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;
+    border:1.5px solid rgba(255,255,255,.55);border-radius:3px;padding:9px 12px}
+  .kanaal-knop:hover{border-color:var(--geel);background:rgba(255,255,255,.06)}
+  .kanaal-knop b{color:var(--geel);font-weight:900}
   .hero-cta{margin-top:14px}
   .hero-cta .gerust{color:#D9E6F5;font-size:12.5px;margin-top:8px;text-align:center}
   /* uitweg voor wie niet zelf beslist, als tekstlink: zichtbaar, maar
@@ -201,15 +220,18 @@
   /* "nieuw" bij de laatste aanmelders: tijdelijk, iedereen is het een
      keer, dus niemand blijft uitgelicht. */
   .chip.nieuw{border-color:var(--kobalt);padding-right:7px}
+  .nieuw-regel{font-size:14px;margin-top:-2px}
+  .nieuw-regel b{font-weight:600;color:var(--kobalt)}
   .chip.nieuw i{font-style:normal;font-size:9.5px;background:var(--geel);color:var(--kobalt);
     padding:1px 5px;margin-left:7px;border-radius:2px;vertical-align:1px;letter-spacing:.06em}
   /* branchefilter boven de namen: knoppen, geen dropdown (één tik op mobiel) */
   .filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-  .filters button{font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  .filters button{font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;
     background:transparent;color:var(--kobalt);border:1.5px solid var(--kobalt);
-    border-radius:20px;padding:5px 11px;line-height:1.2}
+    border-radius:20px;padding:4px 10px;line-height:1.2}
   .filters button[aria-pressed="true"]{background:var(--kobalt);color:#fff}
   .filters button b{font-weight:900;margin-left:3px}
+  .filters button.meer{border-style:dashed;color:var(--inkt);border-color:rgba(0,60,119,.45)}
   .proof .chip.weg{display:none}
   .filter-leeg{font-size:13.5px;margin-top:10px}
   .quote{border-left:5px solid var(--geel);padding:4px 0 4px 16px;margin:16px 0 4px;
@@ -227,6 +249,24 @@
   .foto{margin:16px 0 4px;border:4px solid var(--geel);background:var(--kobalt-diep)}
   .foto img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;object-position:50% 30%}
   .foto figcaption{font-size:12.5px;color:#D9E6F5;padding:6px 10px;background:var(--kobalt-diep)}
+  /* prijsvraagkaart in het kobaltblok: gele lijst, geen groene knop (de
+     prijsvraag is een zijdeur, "Ik doe mee" blijft de enige primaire actie) */
+  .prijsvraag-kaart{border:3px solid var(--geel);padding:14px 16px 16px;margin-top:18px;
+    background:rgba(0,0,0,.14)}
+  .prijsvraag-kaart p{margin:0}
+  .pk-kicker{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--geel)}
+  .pk-kop{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(17px,4.6vw,21px);
+    line-height:1.1;color:#fff;margin-top:4px}
+  .pk-tekst{font-size:14px;margin-top:8px}
+  .pk-knop{display:inline-block;margin-top:12px;background:var(--geel);color:var(--kobalt);text-decoration:none;
+    font-weight:900;font-style:italic;text-transform:uppercase;font-size:14px;padding:10px 16px;border-radius:3px}
+  .pk-knop:hover{filter:brightness(1.05)}
+  /* bordfoto's in de witte en gele secties: kobalt lijst, bijschrift op wit */
+  .foto.-bord{border-color:var(--kobalt);background:var(--wit)}
+  .foto.-bord img{aspect-ratio:auto}
+  .foto.-bord figcaption{color:var(--inkt);background:var(--wit);border-top:1px solid var(--wolk-rand)}
+  .foto.-bord figcaption b{color:var(--kobalt);font-weight:600}
+  .prijsvraag-link a{color:var(--geel);font-weight:700;text-decoration:underline}
   .kanaalvolg{margin:14px 0 0;font-size:14.5px}
   .kanaalvolg a{text-decoration:underline;font-weight:700;color:var(--kobalt)}
 
@@ -309,7 +349,9 @@
   footer{color:var(--inkt);font-size:13px;text-align:center;padding:26px 0 8px}
 
   /* sticky knoppenbalk: verschijnt pas als de hero-knop uit beeld is */
-  .sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);
+  /* bottom volgt de cookiebalk (assets/site-chrome.js zet --vvs-cookie-h zolang de
+     meetvraag openstaat): die lag anders over deze knoppen heen. */
+  .sticky{position:fixed;left:0;right:0;bottom:var(--vvs-cookie-h,0px);background:rgba(255,255,255,.97);
     border-top:4px solid var(--geel);box-shadow:0 -4px 16px rgba(0,60,119,.16);
     padding:9px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:50}
   .sticky .in{max-width:640px;margin:0 auto;display:flex;gap:8px}
@@ -407,6 +449,10 @@
              (50, 75, 90). Geen nep-urgentie, alleen de echte stand. -->
         <span class="mijlpaal" id="mijlpaal" hidden></span>
         <p class="sub" id="t-sub-mijlpaal" hidden></p>
+        <!-- Beweging: komt uit /vvs-data/united-sinds (datum per aanmelding,
+             afgeleid van elke publicatie in /beheer). Leeg zolang er geen
+             datums zijn. Tempo-regel alleen bij echt tempo (zie bewegingTekst). -->
+        <p class="sub beweging" id="t-beweging" hidden></p>
       </div>
       <div class="hero-cta">
         <!-- De href is het vangnet zonder JavaScript; het script onderaan
@@ -416,6 +462,12 @@
           <span>Ik doe mee<small>Appje staat klaar, versturen is genoeg</small></span>
         </a>
         <p class="gerust">Geen contract. Wij nemen contact op en regelen de rest.</p>
+        <!-- Kanaal op het beslismoment: wie wil weten wie de volgende is,
+             volgt de teller. Bewust ónder de groene knop en licht gezet. -->
+        <a class="kanaal-knop" id="kanaal-hero" href="https://whatsapp.com/channel/0029VbDavNbGzzKIzrdMPq2y" target="_blank" rel="noopener">
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.7 6L4 29l8.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.9 1 1-4.8-.3-.4C5.5 18.9 5 17 5 15 5 9 9.9 4.9 16 4.9S27 9 27 15s-4.9 9.8-11 9.8zm5.5-7.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/></svg>
+          <span>Wie pakt <b id="t-volgende">24</b>? Volg de teller op WhatsApp</span>
+        </a>
         <!-- De scanner staat langs de lijn, de beslisser zit op kantoor.
              Eén tekstlink, geen tweede knop: de keuze mag niet concurreren
              met "ik doe mee". -->
@@ -436,6 +488,12 @@
       <div class="in">
         <h2>Wat is het?</h2>
         <p class="lead">Staphorster ondernemers dragen samen de jeugd van de club. Groot en klein, van de kleinste zzp'er tot de grootste werkgever, allemaal even groot op één bord.</p>
+        <!-- Het echte bord (foto Reinier, nov 2026). De lege vakjes zijn
+             de sterkste reden om mee te doen; daarom hier, boven de uitleg. -->
+        <figure class="foto -bord">
+          <img src="assets/photos/united-bord-2026-11-21.jpg" alt="Het bord van Staphorst United bij de poort, met de logo's van de deelnemers en lege vakjes" width="1024" height="434" loading="lazy">
+          <figcaption><b>Het bord bij de poort van Het Noorderslag,</b> met de stickers van 21 november. Elk logo even groot. De lege vakjes zijn echt.</figcaption>
+        </figure>
         <ul class="punten">
           <li><b>500 euro per jaar (excl. btw),</b> voor elk bedrijf gelijk. Elk logo even groot.</li>
           <li><b>100% voor de jeugd,</b> geoormerkt en transparant verantwoord.</li>
@@ -453,6 +511,7 @@
         <h2>Wie gingen je voor</h2>
         <p class="quote">Op dit bord staan we allemaal even groot. Want de jeugd kijkt niet naar wie het meeste betaalt. Die kijkt naar wie er staat.</p>
         <p>Alle <span id="t-sub2">23</span>, in de volgorde van het bord. Van de eenmanszaak tot het grootste familiebedrijf.</p>
+        <p class="nieuw-regel" id="nieuw-regel" hidden></p>
         <!-- De namen komen uit assets/united-deelnemers.js, bordvolgorde
              (bewust niet op alfabet, niemand uitgelicht). Beheerder wijzigt
              een naam via beheer/united-editor.html (of met de hand in dat
@@ -475,7 +534,11 @@
         <!-- Kanaal-volglink: bewust een tekstlink en geen knop, zodat de
              WhatsApp-CTA de enige primaire actie van de pagina blijft. -->
         <p class="kanaalvolg">Elke nieuwe naam op het bord melden we op ons WhatsApp-kanaal.
-          <a id="kanaal-link" href="https://whatsapp.com/channel/0029VbDavNbGzzKIzrdMPq2y" target="_blank" rel="noopener">Volg de teller</a>.</p>
+          <a id="kanaal-link" href="https://whatsapp.com/channel/0029VbDavNbGzzKIzrdMPq2y" target="_blank" rel="noopener">Volg de teller</a>.
+          <!-- Tijdlijn (nov 2026): de beweging achter de stand. Volledig
+               adres, net als de prijsvraag: deze pagina draait ook als
+               losse kopie op een andere host. -->
+          Of kijk hoe het bord volliep: <a id="tijdlijn-link" href="https://vvstaphorst-united.nl/tijdlijn" target="_top">de tijdlijn van Staphorst United</a>.</p>
       </div>
     </section>
 
@@ -502,6 +565,22 @@
           <div class="stat"><div class="n">2027</div><div class="l">jeugd in het embleem</div></div>
         </div>
         <p>En in 2027 draagt de hele jeugd van Staphorst een shirt met het teken van het collectief. Dan zie je wat we samen hebben neergezet.</p>
+        <!-- Verwijzing naar de prijsvraag borstlogo (nov 2026). Staat los
+             ónder de tekst hierboven; die tekst zelf is niet aangeraakt.
+             Bewust een tekstlink en geen knop: "Ik doe mee" blijft de enige
+             primaire actie van deze pagina. target="_top": in de embed op
+             de clubsite opent de prijsvraag dan als hele pagina, niet in
+             het kader. Een volledig adres en geen "borstlogo.html": deze
+             pagina draait ook als losse kopie op een andere host (de
+             staphorst-united-repo), en daar bestaat die pagina niet. Is de
+             prijsvraag voorbij, haal deze regel dan weg of laat hem naar de
+             winnaar wijzen. -->
+        <div class="prijsvraag-kaart">
+          <p class="pk-kicker">Prijsvraag</p>
+          <p class="pk-kop">Dat teken wordt nu ontworpen. Door de jeugd zelf.</p>
+          <p class="pk-tekst">Alle jeugd van Staphorst mag het borstlogo van United tekenen, in twee leeftijdsgroepen. Insturen kan van 30 november tot en met 31 december, een foto van de tekening is genoeg. In januari kiest iedereen mee.</p>
+          <a class="pk-knop" id="prijsvraag-link" href="https://vvstaphorst-united.nl/borstlogo" target="_top">Bekijk de prijsvraag borstlogo</a>
+        </div>
       </div>
     </section>
 
@@ -522,7 +601,7 @@
 
         <div class="tw-stap" data-stap="0">
           <h3>Ik sponsor de club al. Waarom dit erbij?</h3>
-          <p>Omdat dit iets anders is. Een bord langs het veld is reclame. Dit is je naam tussen honderd Staphorster bedrijven, en het geld gaat alleen naar de jeugd. Je bestaande sponsoring blijft gewoon staan, dit komt erbovenop.</p>
+          <p>Omdat dit iets anders is. Een bord langs het veld is reclame. Dit is je naam tussen honderd Staphorster bedrijven, en het geld is alleen voor de jeugd. Je bestaande sponsoring blijft gewoon staan, dit komt erbovenop.</p>
           <div class="tw-nav alleen-js"><button type="button" class="btn kobalt" data-tw="volgende">Volgende</button><button type="button" class="tw-skip" data-tw="naam">Laat mijn naam zien</button></div>
         </div>
 
@@ -578,6 +657,10 @@
         <!-- Echte schaarste, geen verkooppraat: er is één bord en de teller
            klopt (JS vult de cijfers uit dezelfde bron als de teller boven). -->
         <p class="schaars"><b><span id="t-sub3">23</span> staan er al.</b> Er kunnen er nog <span id="t-vrij2">77</span> bij, daarna is het bord vol.</p>
+        <figure class="foto -bord">
+          <img src="assets/photos/united-poort-2026-11.jpg" alt="De ingang van sportpark Het Noorderslag met het bord van Staphorst United naast de deur" width="900" height="440" loading="lazy">
+          <figcaption><b>Bij de ingang.</b> Iedereen die het sportpark op komt, loopt erlangs.</figcaption>
+        </figure>
         <div class="cta">
           <a class="btn wa" data-wa="meedoen" href="https://wa.me/31642943118?text=Ik%20wil%20meedoen%20met%20Staphorst%20United" target="_blank" rel="noopener">
             <svg class="ico" viewBox="0 0 32 32" fill="#053d21" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.7 6L4 29l8.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.9 1 1-4.8-.3-.4C5.5 18.9 5 17 5 15 5 9 9.9 4.9 16 4.9S27 9 27 15s-4.9 9.8-11 9.8zm5.5-7.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/></svg>
@@ -675,10 +758,17 @@
 const NUMMER = "31642943118";
 const FOTO_IN_KOP = false;
 const TOTAAL = 100;
-/* NIEUW_AANTAL: zoveel van de laatste namen krijgen tijdelijk het label
-   "nieuw". De editor zet een nieuwe deelnemer achteraan, dus de laatste
-   namen zijn de nieuwste. 0 = geen labels. */
+/* NIEUW_DAGEN: een naam heet "nieuw" zolang zijn aanmelddatum (uit
+   /vvs-data/united-sinds) niet ouder is dan zoveel dagen. Zolang die
+   datums er nog niet zijn, vallen we terug op de laatste NIEUW_AANTAL
+   namen (de editor zet een nieuwe deelnemer achteraan). */
+const NIEUW_DAGEN = 14;
 const NIEUW_AANTAL = 3;
+/* TEMPO_MINIMUM: de regel "in dit tempo is het bord in <maand> vol"
+   verschijnt alleen bij minstens zoveel aanmeldingen in de laatste 30
+   dagen. Zakt het tempo, dan verdwijnt de regel stil: nooit een
+   projectie tonen die zichtbaar opschuift. */
+const TEMPO_MINIMUM = 4;
 /* STEMMEN: korte quotes van deelnemers, "Waarom ik meedoe". Eén zin,
    met naam en bedrijf, eerst akkoord van de persoon zelf. Leeg = het
    blok blijft verborgen. Maximaal drie tonen.
@@ -752,13 +842,34 @@ document.querySelectorAll("[data-deel]").forEach(function (knop) {
   });
 });
 
-/* Kanaal-volglink meten, zelfde consentpatroon als wa_click. */
-var kanaalLink = document.getElementById("kanaal-link");
-if (kanaalLink) kanaalLink.addEventListener("click", function () {
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "kanaal_volgen", { plek: "wie-gingen-je-voor" });
-  }
+/* Kanaal-volglinks meten, zelfde consentpatroon als wa_click. */
+[["kanaal-link", "wie-gingen-je-voor"], ["kanaal-hero", "hero"]].forEach(function (p) {
+  var el = document.getElementById(p[0]);
+  if (el) el.addEventListener("click", function () {
+    if (typeof window.gtag === "function") window.gtag("event", "kanaal_volgen", { plek: p[1] });
+  });
 });
+/* Doorklik naar de prijsvraag borstlogo meten, zelfde consentpatroon. */
+var prijsvraagLink = document.getElementById("prijsvraag-link");
+if (prijsvraagLink) {
+  /* In de HTML staat het volledige adres: deze pagina draait ook als losse
+     kopie op een andere host, waar borstlogo.html niet bestaat. Op de eigen
+     hosts (de site zelf, een preview, lokaal) wijst de link naar de pagina
+     ernaast. Anders belandt wie op een preview test ongemerkt op de echte
+     site. Zelfde regel als EIGEN_HOST in assets/site-chrome.js. */
+  if (/(^|\.)vvstaphorst-united\.nl$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) prijsvraagLink.setAttribute("href", "borstlogo.html");
+  prijsvraagLink.addEventListener("click", function () {
+    if (typeof window.gtag === "function") window.gtag("event", "prijsvraag_klik", { plek: "waarom-de-jeugd" });
+  });
+}
+/* Tijdlijn: zelfde patroon (volledig adres in de HTML, relatief op eigen host). */
+var tijdlijnLink = document.getElementById("tijdlijn-link");
+if (tijdlijnLink) {
+  if (/(^|\.)vvstaphorst-united\.nl$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) tijdlijnLink.setAttribute("href", "staphorst-united-tijdlijn.html");
+  tijdlijnLink.addEventListener("click", function () {
+    if (typeof window.gtag === "function") window.gtag("event", "tijdlijn_klik", { plek: "wie-gingen-je-voor" });
+  });
+}
 /* De aparte bel-link is per sep 2026 vervallen: met het WhatsApp-nummer
    kan niet gebeld worden. Bellen gaat rechtstreeks naar de vijf
    commissieleden; die nummers staan als gewone tel-links in de HTML
@@ -778,10 +889,25 @@ var BRANCHES = window.VVS_UNITED_BRANCHES || {};
 var BRANCHE_VAN = window.VVS_UNITED_BRANCHE_PER_NAAM || {};
 var filterActief = "alle";
 
-function brancheVan(naam) {
+/* Branche: eerst wat /beheer meegeeft (veld "branche" in de live lijst,
+   sinds nov 2026), anders de vaste koppeling in united-branches.js,
+   anders "overig". */
+function brancheVan(d) {
+  var naam = typeof d === "string" ? d : d.naam;
+  // Een live sleutel die niet (meer) bestaat (bv. "industrie" van vóór de
+  // verfijning van 24 nov 2026) telt niet: dan de koppeling op naam.
   var b = BRANCHE_VAN[naam];
+  if (d && d.branche && BRANCHES[d.branche]) {
+    // Overgang (24 nov 2026): de oude keuzelijst had alleen bouw, transport
+    // en overig waar nu fijnere branches zijn. Staat live zo'n grove sleutel
+    // en kent de koppeling op naam een fijnere, dan wint die. Verdwijnt
+    // zodra /beheer één keer met de nieuwe lijst heeft gepubliceerd.
+    if (GESPLITST[d.branche] && b && BRANCHES[b] && b !== d.branche) return b;
+    return d.branche;
+  }
   return (b && BRANCHES[b]) ? b : "overig";
 }
+var GESPLITST = { bouw: 1, transport: 1, overig: 1 };
 
 /* Filterknoppen: alleen branches die op het bord voorkomen, met aantal.
    "Overig" komt achteraan. GA-event branche_filter {branche}. */
@@ -789,20 +915,38 @@ function tekenFilters(deelnemers) {
   var wrap = document.getElementById("filters");
   if (!wrap) return;
   var telling = {};
-  deelnemers.forEach(function (d) { var b = brancheVan(d.naam); telling[b] = (telling[b] || 0) + 1; });
-  var sleutels = Object.keys(BRANCHES).filter(function (b) { return telling[b]; });
+  deelnemers.forEach(function (d) { var b = brancheVan(d); telling[b] = (telling[b] || 0) + 1; });
+  // Grootste branches eerst, "Overig" altijd achteraan. Meer dan
+  // FILTERS_ZICHTBAAR knoppen gaan achter "Meer branches": vijftien
+  // knoppen waren op een telefoon tien rijen (nov 2026).
+  var sleutels = Object.keys(BRANCHES).filter(function (b) { return telling[b]; })
+    .sort(function (a, b) {
+      if (a === "overig") return 1; if (b === "overig") return -1;
+      return telling[b] - telling[a];
+    });
   if (sleutels.length < 2) { wrap.innerHTML = ""; return; }
   wrap.innerHTML = "";
-  [["alle", "Alle", deelnemers.length]].concat(sleutels.map(function (b) { return [b, BRANCHES[b], telling[b]]; }))
-    .forEach(function (f) {
-      var k = document.createElement("button");
-      k.type = "button"; k.dataset.branche = f[0];
-      k.setAttribute("aria-pressed", f[0] === filterActief ? "true" : "false");
-      k.appendChild(document.createTextNode(f[1]));
-      var n = document.createElement("b"); n.textContent = f[2]; k.appendChild(n);
-      wrap.appendChild(k);
-    });
+  var alle = [["alle", "Alle", deelnemers.length]].concat(sleutels.map(function (b) { return [b, BRANCHES[b], telling[b]]; }));
+  var verborgen = 0;
+  alle.forEach(function (f, i) {
+    var k = document.createElement("button");
+    k.type = "button"; k.dataset.branche = f[0];
+    k.setAttribute("aria-pressed", f[0] === filterActief ? "true" : "false");
+    k.appendChild(document.createTextNode(f[1]));
+    var n = document.createElement("b"); n.textContent = f[2]; k.appendChild(n);
+    // De actieve knop blijft altijd zichtbaar, ook als hij achteraan staat.
+    if (!filtersOpen && i > FILTERS_ZICHTBAAR && f[0] !== filterActief) { k.hidden = true; verborgen++; }
+    wrap.appendChild(k);
+  });
+  if (verborgen) {
+    var meer = document.createElement("button");
+    meer.type = "button"; meer.className = "meer"; meer.dataset.meer = "1";
+    meer.textContent = "Meer branches (" + verborgen + ")";
+    wrap.appendChild(meer);
+  }
 }
+var FILTERS_ZICHTBAAR = 8;
+var filtersOpen = false;
 
 function pasFilterToe() {
   var chips = document.querySelectorAll("#proof .chip");
@@ -826,6 +970,11 @@ function pasFilterToe() {
   var wrap = document.getElementById("filters");
   if (!wrap) return;
   wrap.addEventListener("click", function (e) {
+    if (e.target.closest("button[data-meer]")) {
+      filtersOpen = true;
+      tekenFilters(HUIDIG);
+      return;
+    }
     var k = e.target.closest("button[data-branche]");
     if (!k) return;
     filterActief = k.dataset.branche;
@@ -834,13 +983,73 @@ function pasFilterToe() {
   });
 })();
 
-/* Mijlpalen: alleen echte standen, van hoog naar laag getest. */
+/* Mijlpalen: alleen echte standen, van hoog naar laag getest. De tekst
+   rekent met de live stand, dus hij veroudert niet tussen twee grenzen
+   ("Halverwege" bij 61 was precies dat probleem). */
 function mijlpaalTekst(vergeven) {
+  var vrij = TOTAAL - vergeven, volgende = vergeven + 1;
   if (vergeven >= TOTAAL) return ["Het bord is vol", "Honderd Staphorster bedrijven, allemaal even groot. Dank."];
-  if (vergeven >= 90) return ["Laatste 10 plekken", "Nog " + (TOTAAL - vergeven) + " en het bord is vol. Wie pakt een van de laatste plekken?"];
-  if (vergeven >= 75) return ["Driekwart staat", "Nog " + (TOTAAL - vergeven) + " plekken. De laatste loodjes."];
-  if (vergeven >= 50) return ["Halverwege", "De helft van het bord staat. Wie maakt de tweede helft vol?"];
+  if (vergeven >= 90) return ["Laatste " + vrij + " plekken", "Nog " + vrij + " en het bord is vol. Wie pakt " + volgende + "?"];
+  if (vergeven >= 75) return ["Driekwart staat", vergeven + " staan er, nog " + vrij + " vakjes. Wie pakt " + volgende + "?"];
+  if (vergeven === 50) return ["Halverwege", "De helft van het bord staat. Wie maakt de tweede helft vol?"];
+  if (vergeven > 50) return ["Over de helft", vergeven + " staan er, nog " + vrij + " vakjes. Nog " + (75 - vergeven) + " tot driekwart. Wie pakt " + volgende + "?"];
   return null;
+}
+
+/* ============================================================
+   BEWEGING: datum per aanmelding uit /vvs-data/united-sinds
+   ({ naam: "JJJJ-MM-DD" }, afgeleid van elke publicatie in /beheer, zie
+   netlify/functions/vvs-data.mjs). Hiermee tekent de pagina zelf
+   "nieuw" (op datum), "N erbij in 14 dagen" en, bij echt tempo, een
+   eerlijke verwachting wanneer het bord vol is. Geen datums = niets
+   tonen, de pagina blijft kloppen.
+   ============================================================ */
+var SINDS = null;
+var MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
+function dagenGeleden(datum) {
+  var t = Date.parse(datum + "T12:00:00");
+  return isNaN(t) ? Infinity : Math.floor((Date.now() - t) / 864e5);
+}
+function datumKort(datum) {
+  var d = new Date(datum + "T12:00:00");
+  return isNaN(d) ? "" : d.getDate() + " " + MAANDEN[d.getMonth()];
+}
+
+function bewegingTekst(deelnemers) {
+  if (!SINDS) return "";
+  var in14 = 0, in30 = 0, laatste = null;
+  deelnemers.forEach(function (d) {
+    var s = SINDS[d.naam];
+    if (!s) return;
+    var g = dagenGeleden(s);
+    if (g <= 14) in14++;
+    if (g <= 30) in30++;
+    if (!laatste || s > laatste.datum) laatste = { datum: s, naam: d.naam };
+  });
+  var delen = [];
+  if (in14 > 0) delen.push(in14 === 1 ? "1 erbij in de laatste twee weken" : in14 + " erbij in de laatste twee weken");
+  if (laatste && dagenGeleden(laatste.datum) <= 30) delen.push("laatste: " + laatste.naam + " (" + datumKort(laatste.datum) + ")");
+  var vrij = TOTAAL - deelnemers.length;
+  if (in30 >= TEMPO_MINIMUM && vrij > 0) {
+    var dagen = Math.round(vrij / (in30 / 30));
+    var vol = new Date(Date.now() + dagen * 864e5);
+    delen.push("in dit tempo is het bord in " + MAANDEN[vol.getMonth()] + (vol.getFullYear() !== new Date().getFullYear() ? " " + vol.getFullYear() : "") + " vol");
+  }
+  if (!delen.length) return "";
+  return delen.map(function (z) { return z.charAt(0).toUpperCase() + z.slice(1) + "."; }).join(" ");
+}
+
+function laadSinds() {
+  var basis = /(^|\.)vvstaphorst-united\.nl$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : "https://vvstaphorst-united.nl";
+  fetch(basis + "/vvs-data/united-sinds", { headers: { accept: "application/json" } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) return;
+      SINDS = data;
+      tekenDeelnemers(HUIDIG);
+    })
+    .catch(function () { /* stil: zonder datums blijft de pagina kloppen */ });
 }
 
 function tekenStemmen() {
@@ -862,17 +1071,33 @@ function tekenDeelnemers(deelnemers) {
   const proof = document.getElementById("proof");
   proof.innerHTML = "";
   var nieuwVanaf = NIEUW_AANTAL > 0 ? Math.max(0, deelnemers.length - NIEUW_AANTAL) : deelnemers.length;
+  var nieuwTelling = 0;
   deelnemers.forEach(function (d, i) {
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.textContent = d.naam;
-    chip.dataset.branche = brancheVan(d.naam);
-    if (i >= nieuwVanaf) {
+    chip.dataset.branche = brancheVan(d);
+    // Met datums: nieuw = aangemeld binnen NIEUW_DAGEN. Zonder: de laatste NIEUW_AANTAL.
+    var isNieuw = SINDS ? (SINDS[d.naam] && dagenGeleden(SINDS[d.naam]) <= NIEUW_DAGEN) : (i >= nieuwVanaf);
+    if (isNieuw) {
+      nieuwTelling++;
       chip.classList.add("nieuw");
-      var tag = document.createElement("i"); tag.textContent = "nieuw"; chip.appendChild(tag);
+      var tag = document.createElement("i");
+      tag.textContent = SINDS ? "nieuw " + datumKort(SINDS[d.naam]) : "nieuw";
+      chip.appendChild(tag);
     }
     proof.appendChild(chip);
   });
+  var nieuwRegel = document.getElementById("nieuw-regel");
+  if (nieuwRegel) {
+    nieuwRegel.hidden = !(SINDS && nieuwTelling > 0);
+    nieuwRegel.innerHTML = "";
+    if (SINDS && nieuwTelling > 0) {
+      var b = document.createElement("b"); b.textContent = nieuwTelling === 1 ? "1 nieuwe naam" : nieuwTelling + " nieuwe namen";
+      nieuwRegel.appendChild(b);
+      nieuwRegel.appendChild(document.createTextNode(" in de laatste twee weken."));
+    }
+  }
   tekenFilters(deelnemers);
   pasFilterToe();
 
@@ -886,6 +1111,16 @@ function tekenDeelnemers(deelnemers) {
     mpEl.textContent = mp ? mp[0] : "";
     subMp.textContent = mp ? mp[1] : "";
   }
+  var bew = document.getElementById("t-beweging");
+  if (bew) {
+    var bt = bewegingTekst(deelnemers);
+    bew.hidden = !bt;
+    bew.textContent = bt;
+  }
+  var volgendeEl = document.getElementById("t-volgende");
+  if (volgendeEl) volgendeEl.textContent = Math.min(vergeven + 1, TOTAAL);
+  var kanaalHero = document.getElementById("kanaal-hero");
+  if (kanaalHero) kanaalHero.hidden = vergeven >= TOTAAL;
   const vrij = Math.max(0, TOTAAL - vergeven);
   const pct = Math.max(0, Math.min(100, Math.round(vergeven / TOTAAL * 100)));
   document.getElementById("t-vergeven").textContent = vergeven;
@@ -1049,6 +1284,7 @@ tekenStemmen();
 if (window.VVS_LIVE) {
   VVS_LIVE.volg("united", DEELNEMERS, function (verse) { tekenDeelnemers(verse); });
 }
+if (window.fetch) laadSinds();
 
 /* ---------- Sticky balk: pas tonen als de hero-knop uit beeld is ----------
    Zonder IntersectionObserver (of zonder JS) staat de balk er gewoon altijd;

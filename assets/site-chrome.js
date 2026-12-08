@@ -14,7 +14,7 @@
   /* ---------- Embed-stand: ?embed=1 = geen chrome ----------
      Voor de United-embed op de echte clubsite (iframe op vvstaphorst.nl,
      sept 2026): binnen andermans pagina horen onze topbar, footer,
-     sponsorwand, welkomstpopup en cookiebalk niet — dat wordt dubbele
+     sponsorwand en cookiebalk niet — dat wordt dubbele
      navigatie en een toestemmingsbalk in een frame waar niemand op rekent.
      Ook GA blijft dan bewust uit: zonder cookiebalk geen toestemming, dus
      geen meting (AVG). De pagina zelf (hero, teller, namen) doet gewoon
@@ -139,7 +139,10 @@
       'Liever niet? Dan werkt de site precies hetzelfde.</span>' +
       '<span class="vcb-kort">Mogen we meten met een Google Analytics-cookie? De site werkt hoe dan ook.</span> <a href="' + HUB + 'privacy.html">Privacyverklaring</a></p>' +
       '<div class="vvs-cookieknoppen">' +
-        '<button type="button" class="vcb-nee">Nee, niet meten</button>' +
+        /* "Nee, geen cookie" en niet "Nee, niet meten": de teller zonder
+           cookies hierboven telt elke weergave, ook na nee. Wat nee wel doet:
+           geen cookie en niets naar Google (zie privacy.html). */
+        '<button type="button" class="vcb-nee">Nee, geen cookie</button>' +
         '<button type="button" class="vcb-ja">Ja, meten mag</button>' +
       '</div>';
     document.body.appendChild(bar);
@@ -149,8 +152,19 @@
        schuift de pagina evenveel op. De hoogte verandert nog nadat de fonts
        laden en bij draaien van het scherm, dus we blijven meten. */
     var observer = null;
-    function ruimteMaken() { document.body.style.paddingBottom = bar.offsetHeight + "px"; }
-    function ruimteTeruggeven() { document.body.style.paddingBottom = ""; }
+    /* --vvs-cookie-h: voor een pagina met een eigen vaste balk onderaan (de
+       knoppenbalk van Staphorst United). Die schuift niet mee met de padding
+       van de body, dus de cookiebalk lag er bij een eerste bezoek overheen
+       en "Ik doe mee" was niet te zien (doorlichting 20 nov 2026). Zo'n balk
+       zet zichzelf nu boven de cookiebalk met bottom:var(--vvs-cookie-h,0px). */
+    function ruimteMaken() {
+      document.body.style.paddingBottom = bar.offsetHeight + "px";
+      document.documentElement.style.setProperty("--vvs-cookie-h", bar.offsetHeight + "px");
+    }
+    function ruimteTeruggeven() {
+      document.body.style.paddingBottom = "";
+      document.documentElement.style.removeProperty("--vvs-cookie-h");
+    }
     ruimteMaken();
     window.addEventListener("resize", ruimteMaken);
     if (window.ResizeObserver) { observer = new ResizeObserver(ruimteMaken); observer.observe(bar); }
@@ -210,6 +224,11 @@
        fonts-ds.css laden declareren hem dubbel; dat is onschuldig.
        Alleen de latin-subsets van 600/700/900; wie meer snedes nodig
        heeft (400, 900 italic, latin-ext) laadt fonts-ds.css. */
+    /* Poppins 400 (doorlichting 20 nov 2026): de footer, de sponsorwand en de
+       cookiebalk vragen gewicht 400 en 500. Zonder dit bestand tekende de
+       browser die tekst op de meeste pagina's in 600, en op de pagina's die
+       zelf fonts-ds.css laden in 400: dezelfde footer, twee keer anders. */
+    "@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('" + P + "assets/fonts/poppins-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}" +
     "@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('" + P + "assets/fonts/poppins-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}" +
     "@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('" + P + "assets/fonts/poppins-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}" +
     "@font-face{font-family:'Poppins';font-style:normal;font-weight:900;font-display:swap;src:url('" + P + "assets/fonts/poppins-900-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}" +
@@ -219,17 +238,39 @@
     ".vvs-brand .vcrest{width:44px;height:48px;background:#FFF000;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:grid;place-items:center;padding:6px;flex:none}" +
     ".vvs-brand .vcrest img{width:100%;height:100%;object-fit:contain;display:block}" +
     ".vvs-brand small{display:block;font-weight:500;opacity:.8;font-size:10.5px}" +
-    ".vvs-nav{display:flex;gap:6px;align-items:center}" +
+    /* Telefoons: de ondertitel brak op 360 en 375 px over drie regels en
+       duwde de clubnaam boven en onder uit de balk van 64 px; tot ongeveer
+       490 px stond hij op twee regels tegen de gele knop aan. Tot 520 px
+       valt hij weg; de clubnaam blijft (doorlichting 20 nov 2026,
+       tests/smoke.mjs meet het op 360 px). */
+    "@media(max-width:520px){.vvs-brand small{display:none}}" +
+    /* Op een breed scherm hoort de ondertitel op één regel. Wordt de rij
+       links te lang, dan moet dat aan de links te zien zijn, niet aan een
+       merk dat wikkelt. Op een telefoon mag hij wel wikkelen: daar is de
+       regel breder dan het scherm. */
+    "@media(min-width:1120px){.vvs-brand{min-width:0}.vvs-brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}" +
+    ".vvs-nav{display:flex;gap:3px;align-items:center;flex:none}" +
     /* nowrap + iets compacter sinds Poppins: die loopt breder dan Droid
-       Sans en liet "Staphorst United" anders over twee regels wikkelen */
-    ".vvs-nav a{color:#fff;text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:8px;opacity:.9;white-space:nowrap}" +
+       Sans en liet "Staphorst United" anders over twee regels wikkelen.
+       Nov 2026 nog een fractie compacter (was 13.5px, 8px 10px, gap 6px):
+       met de link "Prijsvraag" erbij paste de rij anders niet meer naast
+       het merk binnen de 1120 van de pagina. Gemeten: merk plus links is
+       nu ruim 1020 breed, in 1076 ruimte. Loopt het in een andere browser
+       toch krap, dan kort de ondertitel van het merk in (zie hierboven)
+       in plaats van dat de pagina zijwaarts gaat schuiven. */
+    ".vvs-nav a{color:#fff;text-decoration:none;font-size:13px;padding:8px 7px;border-radius:8px;opacity:.9;white-space:nowrap}" +
     ".vvs-nav a:hover{background:rgba(255,255,255,.12);opacity:1}" +
     ".vvs-nav a.vcta{background:#FFF000;color:#071D60;font-weight:700;opacity:1}" +
+    ".vvs-nav a.vnieuw{color:#FFF000;font-weight:700;opacity:1}" +
     /* 44x44 tapdoel: op mobiel is dit de enige navigatie die er is. */
     ".vvs-burger{display:none;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;border-radius:8px;margin-left:4px;min-width:44px;min-height:44px;align-items:center;justify-content:center}" +
     ".vvs-burger:hover{background:rgba(255,255,255,.12)}" +
     ".vvs-burger:focus-visible{outline:3px solid #FFF000;outline-offset:2px}" +
     ".vvs-nav a:focus-visible{outline:3px solid #FFF000;outline-offset:2px}" +
+    /* Zelfde gele ring voor het merk, het mobiele menu en de footer. Die
+       erfden de ring van de pagina: op de homepage en de United-pagina's
+       kobalt op navy, nauwelijks te zien voor wie met het toetsenbord loopt. */
+    ".vvs-brand:focus-visible,.vvs-mobielmenu a:focus-visible,.vvs-footer a:focus-visible{outline:3px solid #FFF000;outline-offset:2px}" +
     /* Toestemmingsbalk: onderaan, weigeren staat links en is even makkelijk als accepteren. */
     ".vvs-cookiebar{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#071D60;color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;font-family:'Poppins','Droid Sans',Verdana,Tahoma,sans-serif;box-shadow:0 -6px 24px rgba(8,21,66,.25)}" +
     ".vvs-cookiebar p{margin:0;font-size:14px;max-width:640px;line-height:1.5}" +
@@ -240,10 +281,21 @@
     ".vvs-cookiebar button:focus-visible{outline:3px solid #FFF000;outline-offset:2px}" +
     ".vvs-cookiebar .vcb-kort{display:none}" +
     "@media(max-width:640px){.vvs-cookiebar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px}.vvs-cookiebar p{font-size:12.5px;line-height:1.4}.vvs-cookiebar .vcb-lang{display:none}.vvs-cookiebar .vcb-kort{display:inline}.vvs-cookieknoppen{gap:8px}.vvs-cookiebar .vvs-cookieknoppen button{flex:1;font-size:13px;padding:8px 10px;min-height:40px}}" +
-    "@media(max-width:1059px){.vvs-nav a:not(.vcta){display:none}.vvs-burger{display:inline-flex}.vvs-nav a.vcta{padding:11px 12px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}}" +
+    /* Omslagpunt naar het hamburgermenu. Was 1060; met de link "Prijsvraag"
+       erbij past de rij links pas naast het clubmerk als de banner zijn
+       volle breedte van 1120 heeft. */
+    "@media(max-width:1119px){.vvs-nav a:not(.vcta){display:none}.vvs-burger{display:inline-flex}.vvs-nav a.vcta{padding:11px 12px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}}" +
     ".vvs-mobielmenu{display:none;background:#071D60;border-top:1px solid rgba(255,255,255,.14)}" +
     ".vvs-mobielmenu.open{display:block}" +
-    "@media(min-width:1060px){.vvs-mobielmenu{display:none !important}}" +
+    /* Het menu is langer dan een telefoonscherm en de balk is sticky: de
+       pagina eronder scrolde, het menu niet, en de onderste links (het
+       WhatsApp-kanaal) waren niet in beeld te krijgen. Het menu scrolt nu
+       zelf (doorlichting 20 nov 2026). dvh waar de browser het kent: dat
+       rekent met de adresbalk van de telefoon. */
+    /* --vvs-cookie-h: bij een eerste bezoek staat de vraag over meten vast
+       onderaan en lag die over de laatste links van het menu heen. */
+    ".vvs-mobielmenu{max-height:calc(100vh - 64px - var(--vvs-cookie-h,0px));max-height:calc(100dvh - 64px - var(--vvs-cookie-h,0px));overflow-y:auto;overscroll-behavior:contain}" +
+    "@media(min-width:1120px){.vvs-mobielmenu{display:none !important}}" +
     ".vvs-mobielmenu a{display:block;color:#fff;text-decoration:none;font-size:16px;font-weight:600;padding:13px 22px;border-bottom:1px solid rgba(255,255,255,.08)}" +
     ".vvs-mobielmenu a:active{background:rgba(255,255,255,.1)}" +
     ".vvs-mobielmenu .vm-kop{padding:14px 22px 6px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:#FFF000;font-weight:700;opacity:.9}" +
@@ -289,6 +341,13 @@
     "@media(max-width:860px){.vvs-footer .vf-grid{grid-template-columns:1fr 1fr}}" +
     "@media(max-width:520px){.vvs-footer .vf-grid{grid-template-columns:1fr}}" +
     ".vvs-footer h2{font-family:'Poppins','Droid Sans',Verdana,sans-serif;font-size:14.5px;letter-spacing:1px;text-transform:uppercase;margin:0 0 10px;color:#FFF000;font-weight:700}" +
+    /* Staat de pagina zelf vol regels voor h2 en footer (de twee
+       United-pagina's: cursief, een geel vlagje ervoor, gecentreerd), dan
+       namen deze footer en de sponsorwand die over. Hier staan ze vast. */
+    ".vvs-footer{text-align:left}" +
+    ".vvs-footer h2,.sponsorwand h2{font-style:normal;display:block}" +
+    ".sponsorwand h2{text-transform:none;line-height:1.2}" +
+    ".vvs-footer h2:before,.sponsorwand h2:before{content:none}" +
     ".vvs-footer a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}" +
     ".vvs-footer a:hover{opacity:1;text-decoration:underline}" +
     ".vvs-footer .vf-col a{display:block;padding:3.5px 0}" +
@@ -298,24 +357,11 @@
     ".vf-merk .vf-crest img{width:100%;height:100%;object-fit:contain;display:block}" +
     ".vf-merk p{font-size:14px;opacity:.8;line-height:1.55;margin:12px 0 0;max-width:34ch}" +
     ".vf-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}" +
-    ".vf-social a,.vf-social span{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);padding:7px 12px;border-radius:9px;font-weight:600;font-size:13.5px;color:#fff;text-decoration:none}" +
+    ".vvs-footer .vf-social a,.vvs-footer .vf-social span{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);padding:7px 12px;border-radius:9px;font-weight:600;font-size:13.5px;color:#fff;text-decoration:none}" +
     ".vf-social a:hover{background:rgba(255,255,255,.18);opacity:1;text-decoration:none}" +
     ".vf-social span{opacity:.55}" +
     ".vf-social svg{width:15px;height:15px;flex:none}" +
-    ".vf-fineprint{max-width:1120px;margin:30px auto 0;padding:16px 22px 22px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}" +
-    /* Welkomstpopup (pilotstatus + oproep vrijwilliger), zie sectie 1b hieronder. */
-    ".vvs-popup-overlay{position:fixed;inset:0;z-index:80;background:rgba(7,29,96,.55);display:flex;align-items:center;justify-content:center;padding:20px}" +
-    ".vvs-popup{background:#fff;color:#071D60;border-radius:16px;max-width:460px;width:100%;padding:30px 26px 26px;position:relative;box-shadow:0 20px 60px rgba(7,29,96,.35);border-top:5px solid #FFF000;font-family:'Poppins','Droid Sans',Verdana,Tahoma,sans-serif}" +
-    ".vvs-popup h2{margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.3;padding-right:24px}" +
-    ".vvs-popup p{margin:0 0 20px;font-size:14.5px;line-height:1.6;color:#071D60;opacity:.88}" +
-    ".vvs-popup .vp-close{position:absolute;top:10px;right:10px;background:none;border:0;font-size:18px;line-height:1;color:#071D60;opacity:.5;cursor:pointer;width:38px;height:38px;border-radius:8px}" +
-    ".vvs-popup .vp-close:hover{opacity:.9;background:rgba(7,29,96,.06)}" +
-    ".vvs-popup .vp-cta{display:inline-block;background:#FFF000;color:#071D60;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:10px;font-size:15px;min-height:44px;box-sizing:border-box}" +
-    ".vvs-popup .vp-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:16px}" +
-    ".vvs-popup .vp-meer{color:#1A4FB4;font-weight:600;font-size:13.5px;text-decoration:underline}" +
-    ".vvs-popup .vp-weg{background:none;border:0;color:#071D60;opacity:.6;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:0;font-family:inherit}" +
-    ".vvs-popup .vp-close:focus-visible,.vvs-popup .vp-cta:focus-visible,.vvs-popup .vp-meer:focus-visible,.vvs-popup .vp-weg:focus-visible{outline:3px solid #071D60;outline-offset:2px}" +
-    "@media(max-width:480px){.vvs-popup{padding:26px 20px 22px}.vvs-popup .vp-cta{display:block;text-align:center}}";
+    ".vf-fineprint{max-width:1120px;margin:30px auto 0;padding:16px 22px 22px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}";
   document.head.appendChild(css);
 
   /* ---------- 1. Uniforme banner ---------- */
@@ -331,9 +377,17 @@
       '<nav class="vvs-nav">' +
         '<a href="' + HUB + 'acties.html">Acties</a>' +
         '<a href="' + HUB + 'staphorst-united.html">Staphorst United</a>' +
+        /* Prijsvraag borstlogo (nov 2026 tot en met januari 2027), op verzoek
+           van Reinier ook hier in de banner. In het geel, zodat hij opvalt
+           tussen de vaste links. Daarna weghalen, net als de twee regels in
+           het mobiele menu en de footer; het omslagpunt in de stijl (1120) kan
+           dan terug naar 1060. */
+        '<a class="vnieuw" href="' + HUB + 'borstlogo.html">Prijsvraag</a>' +
         '<a href="' + HUB + 'sponsoren.html">Sponsors</a>' +
         '<a href="' + HUB + 'waarom.html">Waarom</a>' +
-        '<a href="' + HUB + 'werkgeelblauw.html">Vacaturebank</a>' +
+        /* De vacaturebank staat sinds nov 2026 niet meer in de banner en
+           niet in het mobiele menu hieronder (verzoek Reinier): hij draait
+           niet. De pagina zelf bestaat nog en staat in de footer. */
         '<a href="' + HUB + 'sponsormogelijkheden.html#interesse">Voor sponsors</a>' +
         /* De gele nav-knop wijst naar de sponsorgids, niet naar de acties: zolang er
            geen actie live staat is de gids het enige dat een bezoeker echt kan doen.
@@ -345,9 +399,11 @@
     // Mobiel uitklapmenu (op smalle schermen verdwijnen de nav-links; dit menu brengt ze terug)
     '<div class="vvs-mobielmenu" id="vvs-mobielmenu">' +
       '<a href="' + HUB + 'staphorst-united.html">Staphorst United, het jeugdcollectief</a>' +
+      /* Prijsvraag borstlogo (nov 2026 tot en met januari 2027). Daarna
+         weghalen, hier en in de footer hieronder. */
+      '<a href="' + HUB + 'borstlogo.html">Prijsvraag: ontwerp het borstlogo</a>' +
       '<a href="' + HUB + 'acties.html">Acties per maand</a>' +
       '<a href="' + HUB + 'sponsoren.html">Sponsorgids, doorzoek alle sponsors</a>' +
-      '<a href="' + HUB + 'werkgeelblauw.html">Vacaturebank</a>' +
       '<a href="' + HUB + 'waarom.html">Waarom we dit doen</a>' +
       '<a href="' + HUB + 'sponsormogelijkheden.html">Sponsormogelijkheden</a>' +
       '<a href="' + HUB + 'sponsormogelijkheden.html#interesse">Voor sponsors, meld je interesse</a>' +
@@ -372,90 +428,13 @@
     burger.textContent = open ? "✕" : "☰";
   });
   mobiel.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") { mobiel.classList.remove("open"); burger.textContent = "☰"; }
+    if (e.target.tagName === "A") { mobiel.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); burger.textContent = "☰"; }
   });
 
-  /* ---------- 1b. Welkomstpopup: pilotstatus + oproep vrijwilliger ----------
-     "Bij bezoek van de site" (Reinier, 20 aug 2026): één keer per bezoeker een
-     modale popup die meteen duidelijk maakt dat dit een pilot is en dat de
-     maandacties + vacaturebank nog in onderzoeksfase staan, met een directe
-     uitnodiging om aan te sluiten als vrijwilliger. Onthouden via localStorage
-     (zelfde principe als de toestemmingsbalk), dus maar 1x per bezoeker, niet
-     bij elke pagina. Wél echt modaal (role=dialog, aria-modal, focus-trap, Esc
-     sluit) in tegenstelling tot de niet-modale toestemmingsbalk hierboven: dit
-     is een bewuste onderbreking bij het eerste bezoek, geen permanente balk.
-     Niet op beheerpagina's. Ook niet op staphorst-united.html/​/united: die
-     pagina is al écht live (QR op het bord, sponsors betalen er via Rabo) en
-     verkoopt zichzelf niet als pilot — een "wij zijn nog in onderzoek"-popup
-     zou daar de conversie ondermijnen in plaats van helpen. */
-  var POPUP_KEY = "vvs-pilot-popup-gezien";
-  /* Op pad alleen was niet genoeg: vvstaphorst-united.nl/ serveert de
-     United-pagina via een rewrite met pad "/", en kreeg de popup dus wél.
-     De canonical-link hoort bij de pagina zelf, dus die werkt op elk pad
-     en ook op een kopie op de clubsite. */
-  var opUnitedpagina = /staphorst-united\.html$/.test(location.pathname) ||
-    /^\/united\/?$/.test(location.pathname) ||
-    !!document.querySelector('link[rel="canonical"][href*="staphorst-united.html"]');
-
-  function popupTonen() {
-    if (opBeheerpagina || opUnitedpagina) return false;
-    try { return !localStorage.getItem(POPUP_KEY); } catch (e) { return false; }
-  }
-  function onthoudPopupGezien() {
-    try { localStorage.setItem(POPUP_KEY, "1"); } catch (e) {}
-  }
-
-  function toonPilotPopup() {
-    var overlay = document.createElement("div");
-    overlay.className = "vvs-popup-overlay";
-    overlay.innerHTML =
-      '<div class="vvs-popup" role="dialog" aria-modal="true" aria-labelledby="vp-titel">' +
-        '<button type="button" class="vp-close" aria-label="Sluiten">✕</button>' +
-        '<h2 id="vp-titel">Welkom, dit platform is in opbouw</h2>' +
-        '<p>Dit is een pilot van de sponsorcommissie. De sponsorgids en Staphorst United zijn al live. ' +
-        'De maandacties en de vacaturebank staan nog in de <b>onderzoeksfase</b> — die gaan pas draaien ' +
-        'met genoeg sponsors én vrijwilligers, bij de sponsorcommissie én de communicatiecommissie.</p>' +
-        '<a class="vp-cta" href="' + HUB + 'over-deze-site.html#vrijwilliger">Sluit je aan als vrijwilliger →</a>' +
-        '<div class="vp-links">' +
-          '<a class="vp-meer" href="' + HUB + 'over-deze-site.html">Meer over deze pilot →</a>' +
-          '<button type="button" class="vp-weg">Ik kijk eerst rond</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(overlay);
-
-    var focusbaar = overlay.querySelectorAll("button, a[href]");
-    var eerste = focusbaar[0];
-    var laatste = focusbaar[focusbaar.length - 1];
-    var actiefVoorPopup = document.activeElement;
-
-    function sluit() {
-      onthoudPopupGezien();
-      overlay.remove();
-      document.removeEventListener("keydown", opToets);
-      if (actiefVoorPopup && actiefVoorPopup.focus) actiefVoorPopup.focus();
-    }
-    function opToets(e) {
-      if (e.key === "Escape") { sluit(); return; }
-      if (e.key !== "Tab") return;
-      // Eenvoudige focus-trap, maar 4 focusbare elementen: Tab/Shift+Tab blijven erin.
-      if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
-      else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
-    }
-    overlay.addEventListener("click", function (e) { if (e.target === overlay) sluit(); });
-    overlay.querySelector(".vp-close").addEventListener("click", sluit);
-    overlay.querySelector(".vp-weg").addEventListener("click", sluit);
-    // Doorklikken naar over-deze-site.html mag: onthoud "gezien" vóór de navigatie,
-    // anders toont site-chrome.js daar meteen dezelfde popup overheen.
-    overlay.querySelector(".vp-cta").addEventListener("click", onthoudPopupGezien);
-    overlay.querySelector(".vp-meer").addEventListener("click", onthoudPopupGezien);
-    document.addEventListener("keydown", opToets);
-    eerste.focus();
-  }
-
-  if (popupTonen()) {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", toonPilotPopup);
-    else toonPilotPopup();
-  }
+  /* De welkomstpopup ("dit platform is in opbouw") stond hier tot nov 2026.
+     Weggehaald op verzoek van Reinier: de site presenteert zich niet meer
+     als concept. Wie de popup al had weggeklikt, heeft daarvan nog de
+     sleutel vvs-pilot-popup-gezien in localStorage; die doet niets meer. */
 
   /* ---------- 2. Uniforme footer (vervangt de per-pagina footer) ---------- */
   var ICO = {
@@ -472,7 +451,7 @@
       '<div class="vf-grid">' +
         '<div class="vf-col vf-merk">' +
           '<div class="vf-kop"><span class="vf-crest"><img src="' + P + 'assets/logos/vvs-crest.svg" alt="Clubcrest vv Staphorst"></span><span>vv Staphorst<br>Sponsoracties</span></div>' +
-          '<p>Voor het dorp, door het dorp. Een pilot van de sponsorcommissie, de opbrengst blijft in de club.</p>' +
+          '<p>Voor het dorp, door het dorp. De opbrengst blijft in de club.</p>' +
           '<div class="vf-social">' +
             '<a href="' + LINKS.club + '" target="_blank" rel="noopener">' + ICO.globe + 'vvstaphorst.nl</a>' +
             '<a href="' + LINKS.insta + '" target="_blank" rel="noopener">' + ICO.insta + 'Instagram</a>' +
@@ -485,6 +464,7 @@
         '<div class="vf-col"><h2>Op deze site</h2>' +
           '<a href="' + HUB + 'acties.html">Acties per maand</a>' +
           '<a href="' + HUB + 'staphorst-united.html">Staphorst United</a>' +
+          '<a href="' + HUB + 'borstlogo.html">Prijsvraag borstlogo</a>' +
           '<a href="' + HUB + 'sponsoren.html">Sponsorgids</a>' +
           '<a href="' + HUB + 'werkgeelblauw.html">Vacaturebank</a>' +
           '<a href="' + HUB + 'archief.html">Archief 25/26</a>' +
@@ -512,7 +492,7 @@
           '<a href="' + HUB + 'beheer/">Beheer</a>' +
         '</div>' +
       '</div>' +
-      '<div class="vf-fineprint"><span>© 2026 vv Staphorst, een initiatief van de sponsorcommissie. <a href="' + HUB + 'over-deze-site.html" style="opacity:1;text-decoration:underline">Demo: waarom deze site zo werkt</a>.</span><span>#kopdrveur 💛💙</span></div>';
+      '<div class="vf-fineprint"><span>© 2026 vv Staphorst, een initiatief van de sponsorcommissie. <a href="' + HUB + 'over-deze-site.html" style="opacity:1;text-decoration:underline">Waarom deze site zo werkt</a>.</span><span>#kopdrveur 💛💙</span></div>';
     var oudFoot = document.querySelector("footer");
     if (oudFoot) { oudFoot.parentNode.replaceChild(f, oudFoot); }
     else { document.body.appendChild(f); }
